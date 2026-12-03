@@ -83,6 +83,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   } else if (!me) {
     actions.innerHTML = `<a class="btn" href="giris.html?next=${encodeURIComponent(location.pathname + location.search)}">Mesaj ve teklif için giriş yapın</a>`;
   // Başka birinin ilanı: mesaj gönder ve teklif ver butonları
+  } else if (me.is_verified != 1 && me.role !== 'yonetici') {
+    // Hafta 11 – V6: Doğrulanmamış hesap mesaj başlatamaz ve teklif veremez (sunucu da 403 döndürür)
+    actions.innerHTML = verificationNotice('Mesaj göndermek ve teklif vermek');
   } else {
     actions.innerHTML = `
       <a class="btn" href="mesajlar.html?ilan=${l.id}&kisi=${l.user_id}">💬 Mesaj gönder</a>

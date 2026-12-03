@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (await currentUser()) { location.href = safeNext('hesabim.html'); return; }
   // Kayıttan yeni geldiyse başarı mesajı göster
   if (new URLSearchParams(location.search).get('kayit') === '1') {
-    document.getElementById('form-msg').innerHTML = '<p class="success-box">Kayıt başarılı! Şimdi giriş yapabilirsiniz.</p>';
+    document.getElementById('form-msg').innerHTML = '<p class="success-box">Kayıt başarılı! Giriş yaptıktan sonra Hesabım sayfasından okul e-postanızla öğrenci doğrulaması yapın.</p>';
   }
 
   const form = document.getElementById('login-form');

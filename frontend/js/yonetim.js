@@ -10,8 +10,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
       // Tüm kullanıcıları getir ve tablo olarak göster
       const { data } = await apiGet('/admin/users');
+      // Hafta 11: son 7 günün doğrulama özeti (kötüye kullanım takibi: kilitlenen kodlar, yanlış denemeler)
+      let v = null;
+      try { v = (await apiGet('/admin/verifications')).data; } catch (e) {}
+      const verified = data.filter(u => u.is_verified == 1).length;
       box.innerHTML = `
-        <p class="muted">${data.length} kullanıcı</p>
+        <p class="muted">${data.length} kullanıcı · ${verified} doğrulanmış öğrenci</p>
+        ${v ? `<p class="muted">🎓 Son 7 gün: ${v.codes} kod gönderildi · ${v.verified} doğrulama ·
+          ${v.wrong_attempts} yanlış deneme · ${v.locked} kod 5 yanlış denemeyle iptal edildi</p>` : ''}
         <div class="table-wrap"><table class="data-table">
           <thead><tr><th>Ad Soyad</th><th>E-posta</th><th>İlan</th><th>Doğrulama</th><th>Rol</th></tr></thead>
           <tbody>${data.map(u => `
@@ -19,7 +25,9 @@ document.addEventListener('DOMContentLoaded', async () => {
               <td>${esc(u.full_name)}</td>
               <td>${esc(u.email)}</td>
               <td>${u.listing_count}</td>
-              <td><label><input type="checkbox" data-verify="${u.id}" ${u.is_verified == 1 ? 'checked' : ''}> Doğrulanmış</label></td>
+              <td><label><input type="checkbox" data-verify="${u.id}" ${u.is_verified == 1 ? 'checked' : ''}> Doğrulanmış</label>
+                ${u.is_verified == 1 && u.verify_method ? `<br><small class="muted">${u.verify_method === 'eposta' ? '📧 okul e-postası' : '🛡️ yönetici'}${
+                  u.verified_until ? ' · ' + new Date(u.verified_until.replace(' ', 'T')).toLocaleDateString('tr-TR') + "'e kadar" : ''}</small>` : ''}</td>
               <td>${u.id == me.id ? '🛡️ Yönetici (siz)' : `
                 <select data-role="${u.id}">
                   <option value="ogrenci" ${u.role === 'ogrenci' ? 'selected' : ''}>Öğrenci</option>
@@ -42,6 +50,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (el.dataset.role)   await apiPut(`/admin/users/${el.dataset.role}/role`, { role: el.value });
       if (el.dataset.verify) await apiPut(`/admin/users/${el.dataset.verify}/verify`, { is_verified: el.checked });
       flash('Kaydedildi ✔');
+      // Doğrulama değiştiyse yöntem ve geçerlilik tarihi de güncellensin
+      if (el.dataset.verify) load();
     } catch (err) {
       // Hata olursa mesaj göster ve tabloyu eski haline getir
       flash(err.message, true);

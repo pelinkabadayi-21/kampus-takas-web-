@@ -1,11 +1,20 @@
 // İlan oluşturma ve düzenleme (ilan-ver.html?id=5 -> düzenleme modu)
 document.addEventListener('DOMContentLoaded', async () => {
-  try { await requireLogin(); } catch (e) { return; }
+  let me;
+  try { me = await requireLogin(); } catch (e) { return; }
 
   const form = document.getElementById('listing-form');
   const msg = document.getElementById('form-msg');
   // Adreste id varsa düzenleme, yoksa yeni ilan
   const editId = new URLSearchParams(location.search).get('id');
+
+  // Hafta 11 – V6: Yeni ilanı sadece doğrulanmış öğrenci verebilir (kendi eski ilanını düzenlemek serbest).
+  // Formu hiç göstermiyoruz; sunucu da aynı kontrolü yapıp 403 döndürür.
+  if (!editId && me.is_verified != 1 && me.role !== 'yonetici') {
+    form.hidden = true;
+    form.insertAdjacentHTML('beforebegin', verificationNotice('İlan vermek'));
+    return;
+  }
   let opts, existing = [];       // düzenlemede sunucudaki fotoğraflar
   let pending = [];              // henüz yüklenmemiş yeni dosyalar: {file, url}
 

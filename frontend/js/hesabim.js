@@ -6,7 +6,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Profil bilgilerini göster
   document.getElementById('profile').innerHTML = `
-    <h2>${esc(u.full_name)} ${u.is_verified == 1 ? '<span class="badge badge-bagis">✅ Doğrulanmış öğrenci</span>' : '<span class="badge">Doğrulanmamış</span>'}</h2>
+    <h2>${esc(u.full_name)} <span id="verify-badge">${u.is_verified == 1 ? '<span class="badge badge-bagis">✅ Doğrulanmış öğrenci</span>'
+      : '<a class="badge badge-takas" href="#dogrulama">Doğrulanmamış · doğrula</a>'}</span></h2>
     <table class="facts">
       <tr><th>E-posta</th><td>${esc(u.email)}</td></tr>
       <tr><th>Bölüm</th><td>${esc(u.department || '—')}</td></tr>
@@ -18,6 +19,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     </table>
     <button class="btn btn-outline" id="logout-btn">Çıkış yap</button>`;
   document.getElementById('logout-btn').addEventListener('click', logout);
+
+  // Hafta 11: Öğrenci doğrulama kartı. Doğrulanınca rozet ve ilan sınırı bilgisi güncellenir.
+  initVerification(document.getElementById('dogrulama'), u, () => {
+    u.is_verified = 1;
+    document.getElementById('verify-badge').innerHTML = '<span class="badge badge-bagis">✅ Doğrulanmış öğrenci</span>';
+    document.getElementById('limit-info').textContent = '';
+  });
+  // Başka sayfadan "Şimdi doğrula" ile gelindiyse karta kaydır
+  if (location.hash === '#dogrulama') document.getElementById('dogrulama').scrollIntoView({ behavior: 'smooth' });
 
   // Hafta 9 – E2: E-posta bildirimini aç/kapat. Tercih sunucuda saklanır; kapalıysa e-posta hiç gönderilmez.
   const pref = document.getElementById('email-pref');
@@ -55,9 +65,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     const [r, o] = await Promise.all([apiGet('/me/listings'), apiGet('/listings/options')]);
     // Kaç aktif ilanım var, sınırım kaç (doğrulanmışsa daha fazla)
     const active = r.items.filter(i => i.status === 'aktif').length;
-    const limit = u.role === 'yonetici' ? null : (u.is_verified == 1 ? o.data.limits.verified : o.data.limits.unverified);
-    info.innerHTML = limit === null ? '' :
-      `${active} / ${limit} aktif ilan` + (u.is_verified == 1 ? '' : ` · <span title="Okul e-postasıyla kayıt olan ya da yönetici tarafından doğrulanan hesaplar ${o.data.limits.verified} ilana kadar açabilir">Doğrulanınca ${o.data.limits.verified}</span>`);
+    // Hafta 11 – V6: Doğrulanmamış hesap yeni ilan veremez; sınır sadece doğrulanmış öğrenciye gösterilir
+    info.innerHTML = u.role === 'yonetici' ? ''
+      : u.is_verified == 1 ? `${active} / ${o.data.limits.verified} aktif ilan`
+      : '· yeni ilan için <a href="#dogrulama">öğrenci doğrulaması</a> gerekli';
     // İlanları durumlarıyla birlikte kart olarak göster
     grid.innerHTML = r.items.map(i => listingCard(i, { showStatus: true })).join('')
       || '<p class="muted">Henüz ilanınız yok. <a href="ilan-ver.html">İlk ilanınızı verin →</a></p>';
