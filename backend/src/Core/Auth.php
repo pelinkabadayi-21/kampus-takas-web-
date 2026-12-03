@@ -55,6 +55,18 @@ class Auth
         return $u;
     }
 
+    /**
+     * Hafta 11 – V6 ERİŞİM KISITI: Doğrulanmış öğrenci zorunlu. Giriş yoksa 401, doğrulanmamışsa 403.
+     * Yöneticiler muaftır. Hata cevabındaki "dogrulama" alanı arayüzün Hesabım'a yönlendirmesi içindir.
+     */
+    public static function requireVerified(string $action = 'Bu işlem'): array
+    {
+        $u = self::requireUser();
+        if (self::isAdmin($u) || (int) ($u['is_verified'] ?? 0) === 1) return $u;
+        throw new ValidationException("$action için öğrenci doğrulaması gerekli. Hesabım sayfasından okul e-postanızla doğrulayın.",
+            ['dogrulama' => 'gerekli'], 403);
+    }
+
     /** Kullanıcı yönetici mi? (role = yonetici) */
     public static function isAdmin(?array $u = null): bool
     {

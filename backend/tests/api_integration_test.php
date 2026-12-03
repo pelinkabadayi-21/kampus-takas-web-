@@ -24,7 +24,8 @@ $apiError = function (callable $fn): ?ExternalApiException { try { $fn(); return
 $pdo = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
 $pdo->exec("CREATE TABLE users (id INTEGER PRIMARY KEY AUTOINCREMENT, full_name TEXT, email TEXT, password_hash TEXT,
     student_no TEXT, department TEXT, is_verified INT DEFAULT 0, role TEXT DEFAULT 'ogrenci', avatar_url TEXT,
-    created_at TEXT DEFAULT CURRENT_TIMESTAMP, last_login_at TEXT, email_notifications INT NOT NULL DEFAULT 1)");
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP, last_login_at TEXT, email_notifications INT NOT NULL DEFAULT 1,
+    school_email TEXT, verified_at TEXT, verified_until TEXT, verify_method TEXT)");   // Hafta 11 sütunları
 $pdo->exec("CREATE TABLE external_api_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, service TEXT, action TEXT, user_id INT,
     status_code INT, success INT, attempts INT, duration_ms INT, error TEXT, created_at TEXT)");
 $users = new UserRepository($pdo);

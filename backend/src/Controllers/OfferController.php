@@ -24,7 +24,8 @@ class OfferController
     public function store(): void
     {
         // Teklifi oluştur, kaydedilen teklifi geri döndür
-        $id = $this->service->create(Request::json(), Auth::requireUser());
+        // Hafta 11 – V6: Sadece doğrulanmış öğrenci teklif verebilir
+        $id = $this->service->create(Request::json(), Auth::requireVerified('Teklif vermek'));
         Response::json(['success' => true, 'data' => $this->service->get($id)], 201);
     }
 

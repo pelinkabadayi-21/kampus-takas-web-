@@ -6,7 +6,8 @@ class AdminController
     public function __construct(
         private UserRepository $users,
         private ?ApiLogRepository $logs = null,
-        private ?Integrations $integrations = null
+        private ?Integrations $integrations = null,
+        private ?StudentVerificationService $verification = null    // Hafta 11
     ) {}
 
     // GET /api/admin/integrations   (Hafta 9) — harici servislerin durumu, son 24 saat özeti, son çağrılar
@@ -96,8 +97,11 @@ class AdminController
     {
         Auth::requireRole('yonetici');
         if (!$this->users->findById($id)) throw new ValidationException('Kullanıcı bulunamadı', [], 404);
-        // Doğrulanmış öğrenci işaretini aç/kapat
-        $this->users->update($id, ['is_verified' => !empty(Request::json()['is_verified']) ? 1 : 0]);
+        // Doğrulanmış öğrenci işaretini aç/kapat.
+        // Hafta 11: Yönetici doğrulaması da 1 yıl geçerli (V8) ve yöntemi "yonetici" olarak kaydedilir.
+        $on = !empty(Request::json()['is_verified']);
+        if ($this->verification) $this->verification->setByAdmin($id, $on);
+        else $this->users->update($id, ['is_verified' => $on ? 1 : 0]);
         Response::json(['success' => true, 'data' => $this->users->findById($id)]);
     }
 }

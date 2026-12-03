@@ -23,7 +23,7 @@ $pick = fn(array $a) => $a[mt_rand(0, count($a) - 1)];
 
 // Önceki örnek veriyi temizle (tablolar korunur)
 $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
-foreach (['ai_suggestions', 'external_api_logs', 'auth_tokens', 'notifications', 'reviews', 'trade_offers', 'messages', 'favorites', 'listing_images', 'listings', 'categories', 'users'] as $t) {
+foreach (['student_verifications', 'ai_suggestions', 'external_api_logs', 'auth_tokens', 'notifications', 'reviews', 'trade_offers', 'messages', 'favorites', 'listing_images', 'listings', 'categories', 'users'] as $t) {
     $pdo->exec("DELETE FROM $t");
     $pdo->exec("ALTER TABLE $t AUTO_INCREMENT = 1");
 }
@@ -66,9 +66,17 @@ foreach ($first as $i => $fn) {
     $userIds[] = $users->create([
         'full_name' => "$fn $ln", 'email' => $email, 'password' => 'Test1234!',
         'student_no' => sprintf('TEST%04d', $i + 1), 'department' => $pick($depts),
-        'is_verified' => mt_rand(0, 3) > 0 ? 1 : 0,
+        // İlk kullanıcı (demo hesabı deniz.soylu1) her zaman doğrulanmış olsun; mt_rand yine çağrılır ki veri değişmesin
+        'is_verified' => (mt_rand(0, 3) > 0 || $i === 0) ? 1 : 0,
     ]);
 }
+
+// Hafta 11: Doğrulanmış örnek hesaplar okul e-postasıyla (kodla) doğrulanmış sayılır, 1 yıl geçerli.
+// Örnek hesapların e-postası zaten okul alan adında (ogrenci.example.com). Yönetici elle doğrulanmış sayılır.
+$pdo->prepare("UPDATE users SET school_email = email, verified_at = ?, verified_until = ?,
+                      verify_method = CASE WHEN role = 'yonetici' THEN 'yonetici' ELSE 'eposta' END
+                WHERE is_verified = 1")
+    ->execute([date('Y-m-d H:i:s'), date('Y-m-d H:i:s', time() + 365 * 86400)]);
 
 // ---------- İlanlar ----------
 $items = [

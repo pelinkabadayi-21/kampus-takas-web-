@@ -52,7 +52,14 @@ $db = function () use ($config): PDO {
 // Harici servisler (Cloudinary, Brevo): anahtar yoksa o özellik kapalı çalışır, site hata vermez
 $integrations = new Integrations($config['integrations'], $db);
 
-$authService = fn() => new AuthService(new UserRepository($db()), new AuthTokenRepository($db()), $config['auth']);
+// Hafta 11: VerificationRepository doğrulama süresi dolan hesapları her istekte kontrol etmek için verilir (V8)
+$authService = fn() => new AuthService(new UserRepository($db()), new AuthTokenRepository($db()), $config['auth'], new VerificationRepository($db()));
+
+// Hafta 11: Öğrenci doğrulama servisi. Kodlar Brevo ile okul e-postasına gider.
+// Brevo ayarlı değilse geliştirme modunda (debug) kod ekranda gösterilir, canlıda kod gönderilmez.
+$verificationService = fn() => new StudentVerificationService(new VerificationRepository($db()), $integrations->mailer(),
+    ['student_email_domains' => $config['auth']['student_email_domains'] ?? [], 'debug' => !empty($config['app']['debug'])]);
+$verificationController = fn() => new VerificationController($verificationService(), new VerificationRepository($db()));
 
 // Her istekte: oturum anahtarı varsa kullanıcıyı bul (sadece gerektiğinde)
 Auth::setResolver(function () use ($authService, $config) {
@@ -93,7 +100,7 @@ $registerListeners = function () use (&$listenersRegistered, $db, $integrations)
     }
     $listenersRegistered = true;
 };
-$adminController = fn() => new AdminController(new UserRepository($db()), new ApiLogRepository($db()), $integrations);
+$adminController = fn() => new AdminController(new UserRepository($db()), new ApiLogRepository($db()), $integrations, $verificationService());
 
 // Adres (URL) → fonksiyon eşleştirmeleri
 $router = new Router();
@@ -109,6 +116,12 @@ $router->post('/api/auth/login',    fn() => $authController()->login());
 $router->post('/api/auth/logout',   fn() => $authController()->logout());
 $router->get('/api/auth/me',        fn() => $authController()->me());
 $router->put('/api/me/preferences', fn() => $authController()->preferences());   // Hafta 9: e-posta bildirimi aç/kapat
+
+// --- Öğrenci doğrulama (Hafta 11) ---
+$router->get('/api/verification',          fn() => $verificationController()->status());
+$router->post('/api/verification/request', fn() => $verificationController()->request());
+// Doğrulanınca site içi bildirim yazılsın diye dinleyiciler kaydedilir
+$router->post('/api/verification/confirm', function () use ($registerListeners, $verificationController) { $registerListeners(); $verificationController()->confirm(); });
 
 // --- Kategoriler ---
 $router->get('/api/categories', fn() => (new CategoryController(new CategoryService(new CategoryRepository($db()))))->index());
@@ -162,6 +175,7 @@ $router->put('/api/admin/users/{id}/verify',  fn(int $id) => $adminController()-
 $router->get('/api/admin/stats',              fn()        => $adminController()->stats());   // öğrenci bölümü (H5)
 $router->get('/api/admin/integrations',       fn()        => $adminController()->integrations());     // Hafta 9
 $router->post('/api/admin/integrations/test', fn()        => $adminController()->testIntegration());  // Hafta 9
+$router->get('/api/admin/verifications',      fn()        => $verificationController()->adminSummary()); // Hafta 11
 $router->get('/api/admin/ai-log',             fn()        => $aiController()->adminLog());            // Hafta 10
 
 // Hataları tek yerden JSON'a çevir

@@ -38,10 +38,11 @@ class ListingController
         Response::json(['success' => true, 'data' => $this->service->getVisible($id, Auth::user())]);
     }
 
-    // POST /api/listings   (giriş gerekli)
+    // POST /api/listings   (giriş + öğrenci doğrulaması gerekli)
     public function store(): void
     {
-        $user = Auth::requireUser();
+        // Hafta 11 – V6: Sadece doğrulanmış öğrenci ilan verebilir
+        $user = Auth::requireVerified('İlan vermek');
         $data = Request::json();
         // Hafta 10: Kullanıcı yapay zekâ önerisi kullandıysa önerinin numarasını gönderir (fiyatın kendisini değil)
         $suggestionId = (int) ($data['ai_suggestion_id'] ?? 0);

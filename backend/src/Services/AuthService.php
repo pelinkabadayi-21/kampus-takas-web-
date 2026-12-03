@@ -17,7 +17,8 @@ class AuthService
     public function __construct(
         private UserRepository $users,
         private AuthTokenRepository $tokens,
-        private array $cfg
+        private array $cfg,
+        private ?VerificationRepository $verifications = null    // Hafta 11: doğrulama süresi kontrolü (V8)
     ) {}
 
     // ------------------------------------------------------------------ KAYIT
@@ -50,8 +51,9 @@ class AuthService
         $id = $this->users->create([
             'full_name' => $name, 'email' => $email, 'password' => $pass,
             'student_no' => $no, 'department' => trim((string) ($d['department'] ?? '')),
-            // Okul e-postasıyla kayıt olduysa otomatik "doğrulanmış öğrenci"
-            'is_verified' => $this->isStudentEmail($email) ? 1 : 0,
+            // Hafta 11 – V7: Okul e-postasıyla kayıt olmak artık otomatik doğrulama DEĞİL.
+            // Adresi yazmak, sahibi olmak demek değildir; öğrenci Hesabım'dan kodla doğrular.
+            'is_verified' => 0,
             'role' => 'ogrenci',          // Kayıt olan HERKES öğrencidir; rol isteğe göre değil, yönetici atar
         ]);
         return $this->users->findById($id);
@@ -70,8 +72,8 @@ class AuthService
         return null;
     }
 
-    /** E-posta okulun alan adıyla mı bitiyor? (ör. @bingol.edu.tr -> doğrulanmış öğrenci) */
-    private function isStudentEmail(string $email): bool
+    /** E-posta okulun alan adıyla mı bitiyor? (ör. @bingol.edu.tr). Hafta 11'den beri sadece bilgi amaçlı. */
+    public function isStudentEmail(string $email): bool
     {
         // @ işaretinden sonraki kısım: "bingol.edu.tr"
         $domain = substr(strrchr($email, '@'), 1);
@@ -151,6 +153,8 @@ class AuthService
         // Son kullanılma zamanını güncelle
         $this->tokens->touch((int) $row['token_id'], $now);
         unset($row['token_id']);
+        // Hafta 11 – V8: Doğrulamanın süresi dolduysa hesap artık doğrulanmamış sayılır
+        if ($this->verifications) $row = StudentVerificationService::applyExpiry($row, $this->verifications);
         return $row;
     }
 

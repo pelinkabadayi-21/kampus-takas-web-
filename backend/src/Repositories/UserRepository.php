@@ -3,7 +3,8 @@ class UserRepository extends BaseRepository
 {
     // password_hash bilerek listede YOK: API yanıtlarına asla parola özeti çıkmaz
     // Dışarıya gösterilecek sütunlar; password_hash bilerek yok
-    private const PUBLIC_COLS = 'id, full_name, email, student_no, department, is_verified, role, avatar_url, created_at, last_login_at, email_notifications';
+    private const PUBLIC_COLS = 'id, full_name, email, student_no, department, is_verified, role, avatar_url, created_at, last_login_at, email_notifications,
+        school_email, verified_at, verified_until, verify_method';
 
     /** Yeni kullanıcı ekler; parola password_hash ile özetlenerek kaydedilir. */
     public function create(array $d): int

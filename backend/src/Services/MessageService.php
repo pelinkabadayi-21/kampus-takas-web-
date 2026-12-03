@@ -55,6 +55,13 @@ class MessageService
         if ($senderId === $ownerId && !$existing && !($this->offers?->pendingExists($listingId, (int) $receiverId))) {
             throw new ValidationException('İlan sahibi konuşma başlatamaz; sadece size yazan ya da teklif veren kişiye cevap verebilirsiniz', [], 403);
         }
+        // Hafta 11 – V6: Doğrulanmamış kullanıcı YENİ konuşma başlatamaz (kendisine yazılan mesaja cevap verebilir).
+        // API'den gelen kullanıcıda is_verified ve role her zaman vardır; ilan sahibi kendi ilanındaki konuşmalara cevap verebilir.
+        if (!$existing && $senderId !== $ownerId && array_key_exists('is_verified', $sender)
+            && (int) $sender['is_verified'] !== 1 && ($sender['role'] ?? '') !== 'yonetici') {
+            throw new ValidationException('Mesaj göndermek için öğrenci doğrulaması gerekli. Hesabım sayfasından okul e-postanızla doğrulayın.',
+                ['dogrulama' => 'gerekli'], 403);
+        }
         // M5
         // Satılmış/kapalı ilan için yeni konuşma başlatılamaz
         if (!$existing && !in_array($listing['status'], ['aktif', 'rezerve'], true)) {

@@ -66,5 +66,11 @@ class NotificationListeners
                 "✅ \"{$e['listing_title']}\" takası tamamlandı. Karşı tarafı değerlendirmeyi unutmayın!",
                 'teklifler.html');
         });
+
+        // Hafta 11: Öğrenci doğrulaması tamamlanınca
+        Events::on('student.verified', function (array $e) use ($n) {
+            $n->create($e['user_id'], 'sistem',
+                '✅ Öğrenci doğrulamanız tamamlandı. ' . date('d.m.Y', strtotime($e['until'])) . ' tarihine kadar geçerli.', 'hesabim.html');
+        });
     }
 }

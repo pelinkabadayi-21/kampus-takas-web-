@@ -29,7 +29,7 @@ try {
     $hash = $pdo->query("SELECT password_hash FROM users WHERE id = $id")->fetchColumn();
     $check('Parola düz metin değil, bcrypt özeti: ' . substr($hash, 0, 7) . '…', str_starts_with($hash, '$2y$'));
     $check('Kayıtta rol gönderilse bile "ogrenci" oldu', $u['role'] === 'ogrenci');
-    $check('Okul e-postası -> doğrulanmış öğrenci', (int) $u['is_verified'] === 1);
+    $check('Hafta 11 – V7: Okul e-postasıyla kayıt otomatik doğrulama değil (kodla doğrulanır)', (int) $u['is_verified'] === 0);
     $check('Zayıf parola reddedildi', AuthService::passwordProblem('12345678') !== null);
 
     echo "GİRİŞ / TOKEN\n";
