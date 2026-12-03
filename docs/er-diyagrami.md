@@ -20,6 +20,7 @@ erDiagram
     USERS |o--o{ EXTERNAL_API_LOGS : "harici API çağrıları (H9)"
     USERS |o--o{ AI_SUGGESTIONS : "yapay zekâ önerileri (H10)"
     LISTINGS |o--o{ AI_SUGGESTIONS : "öneriyle açıldı (H10)"
+    USERS ||--o{ STUDENT_VERIFICATIONS : "doğrulama kodları (H11)"
 
     USERS {
         int id PK
@@ -33,6 +34,10 @@ erDiagram
         tinyint failed_login_count
         datetime locked_until
         bool email_notifications "H9"
+        varchar school_email UK "H11, bir adres tek hesap"
+        datetime verified_at "H11"
+        datetime verified_until "H11, 365 gün"
+        varchar verify_method "H11, eposta/yonetici"
     }
     AUTH_TOKENS {
         int id PK
@@ -97,6 +102,16 @@ erDiagram
         enum type
         varchar content
         bool is_read
+    }
+    STUDENT_VERIFICATIONS {
+        int id PK
+        int user_id FK
+        varchar school_email
+        char code_hash "SHA-256, kodun kendisi yok"
+        tinyint attempts "en fazla 5"
+        varchar status "bekliyor/dogrulandi/iptal"
+        datetime expires_at "15 dk"
+        datetime used_at
     }
     AI_SUGGESTIONS {
         int id PK

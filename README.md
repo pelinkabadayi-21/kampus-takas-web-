@@ -21,8 +21,8 @@ Kampüs içi ikinci el kitap ve eşya **ilan, takas ve mesajlaşma** platformu.
 | Bildirim (olay tabanlı kanca, menü sayaçları) | ✅ Hafta 7 |
 | Harici API: Cloudinary görsel depolama + Brevo e-posta bildirimi (hata, zaman aşımı, hız sınırı yönetimi) | ✅ Hafta 9 |
 | Yapay zekâ: kategori ve fiyat önerisi (Gemini, çıktı doğrulama, kural tabanlı yedek, AI kullanım günlüğü) | ✅ Hafta 10 |
-| Yapay zekâ kategori/fiyat önerisi | ⏳ |
-| Öğrenci doğrulama · Bağış modu · Konum bazlı buluşma | 🟡 Doğrulama (Hafta 5), bağış ilanı ve önerilen buluşma noktaları (Hafta 6) |
+| Öğrenci doğrulama (okul e-postasına kod, erişim kısıtı, kötüye kullanım önleme, yıllık yenileme) | ✅ Hafta 11 |
+| Bağış modu · Konum bazlı buluşma | 🟡 Bağış ilanı ve önerilen buluşma noktaları (Hafta 6) |
 
 ## Teknolojiler
 - **Backend:** PHP 8 (katmanlı mimari, PDO), REST/JSON API
@@ -83,6 +83,7 @@ Alternatif: **+ New → Blueprint** → bu depoyu seç (`render.yaml` ayarları 
    php backend/tests/ogrenci_test.php
    php backend/tests/api_integration_test.php   # Hafta 9 (sahte servis cevaplarıyla)
    php backend/tests/ai_test.php                # Hafta 10 (sahte yapay zekâ cevaplarıyla)
+   php backend/tests/dogrulama_test.php         # Hafta 11 (sahte e-posta ve saatle)
    php backend/tests/api_canli_test.php         # Hafta 9 (gerçek servislerle; .env gerekir)
    ```
    (Alternatif: phpMyAdmin → İçe aktar → `backend/database/schema.sql`. Bu yolla sadece tablolar ve kategoriler gelir.)
@@ -94,13 +95,14 @@ Alternatif: **+ New → Blueprint** → bu depoyu seç (`render.yaml` ayarları 
 
 | Rol | E-posta | Parola |
 |---|---|---|
-| Öğrenci | `deniz.soylu1@ogrenci.example.com` | `Test1234!` |
+| Öğrenci (doğrulanmış) | `deniz.soylu1@ogrenci.example.com` | `Test1234!` |
+| Öğrenci (doğrulanmamış, Hafta 11 denemesi için) | `mert.soylu3@ogrenci.example.com` | `Test1234!` |
 | Yönetici | `yonetici@ogrenci.example.com` | `Yonetici1234!` |
 
 Ana sayfada **"API çalışıyor"** ve **"Veritabanı bağlı"** yazıyorsa kurulum tamamdır.
 
 ## API Uç Noktaları
-🔓 herkese açık · 🔑 giriş gerekli · 🛡️ sadece yönetici
+🔓 herkese açık · 🔑 giriş gerekli · 🎓 doğrulanmış öğrenci (Hafta 11) · 🛡️ sadece yönetici
 
 | Yöntem | Adres | Erişim | Açıklama |
 |---|---|---|---|
@@ -109,14 +111,18 @@ Ana sayfada **"API çalışıyor"** ve **"Veritabanı bağlı"** yazıyorsa kuru
 | POST | `/api/auth/login` | 🔓 | Giriş yap (HttpOnly çerez + token döner) |
 | POST | `/api/auth/logout` | 🔑 | Çıkış yap (token sunucudan silinir) |
 | GET | `/api/auth/me` | 🔑 | Giriş yapmış kullanıcı |
-| POST | `/api/ai/suggest` | 🔑 | Kategori ve fiyat önerisi (Hafta 10). JSON veya multipart (+ `image`) |
+| POST | `/api/ai/suggest` | 🎓 | Kategori ve fiyat önerisi (Hafta 10). JSON veya multipart (+ `image`) |
+| GET | `/api/verification` | 🔑 | Öğrenci doğrulama durumu, bekleyen kod, geçerlilik sonu (Hafta 11) |
+| POST | `/api/verification/request` | 🔑 | Okul e-postasına 6 haneli kod gönder `{school_email}` (Hafta 11) |
+| POST | `/api/verification/confirm` | 🔑 | Kodu doğrula `{code}` (Hafta 11) |
+| GET | `/api/admin/verifications` | 🛡️ | Son 7 günün doğrulama özeti (Hafta 11) |
 | PUT | `/api/me/preferences` | 🔑 | E-posta bildirimi aç/kapat `{email_notifications}` (Hafta 9) |
 | GET | `/api/categories` | 🔓 | Kategori listesi (aktif ilan sayısıyla) |
 | GET | `/api/listings` | 🔓 | İlan listesi (sadece yayındakiler). Filtreler: `q`, `category_id`, `listing_type`, `item_condition`, `min_price`, `max_price`, `sort` (yeni/ucuz/pahali), `limit`, `offset` |
 | GET | `/api/listings/options` | 🔓 | Form seçenekleri (durumlar, buluşma noktaları, limitler) |
 | GET | `/api/listings/{id}` | 🔓 | İlan detayı (kategori, sahip, fotoğraflar); kaldırılmış ilanı sadece sahibi/yönetici görür |
 | GET | `/api/me/listings` | 🔑 | Kendi ilanlarım (tüm durumlar) |
-| POST | `/api/listings` | 🔑 | İlan oluştur (sahibi oturumdan alınır) |
+| POST | `/api/listings` | 🎓 | İlan oluştur (sahibi oturumdan alınır) |
 | PUT | `/api/listings/{id}` | 🔑 sahibi / 🛡️ | İlan güncelle (JSON, kısmi) |
 | DELETE | `/api/listings/{id}` | 🔑 sahibi / 🛡️ | İlan sil (fotoğraf dosyaları da silinir) |
 | POST | `/api/listings/{id}/images` | 🔑 sahibi / 🛡️ | Fotoğraf yükle (`multipart/form-data`, alan: `image`; JPG/PNG/WEBP, ≤ 5 MB, ≤ 5 adet). Cloudinary ayarlıysa oraya, değilse diske; cevaptaki `storage` alanı nereye kaydedildiğini söyler |
@@ -131,10 +137,10 @@ Ana sayfada **"API çalışıyor"** ve **"Veritabanı bağlı"** yazıyorsa kuru
 | POST | `/api/admin/integrations/test` | 🛡️ | `{service: "email"\|"image"}` canlı deneme (Hafta 9) |
 | GET | `/api/messages` | 🔑 | Gelen kutusu |
 | GET | `/api/messages/{ilanId}/{kisiId}` | 🔑 taraflar | Konuşma (`?after=ID` ile sadece yeni mesajlar) |
-| POST | `/api/messages` | 🔑 | Mesaj gönder `{listing_id, receiver_id?, body}` |
+| POST | `/api/messages` | 🔑 (yeni konuşma 🎓) | Mesaj gönder `{listing_id, receiver_id?, body}` |
 | GET | `/api/offers` | 🔑 | Gelen ve gönderdiğim teklifler |
 | GET | `/api/listings/{id}/offers` | 🔑 | İlanın teklifleri (sahibi hepsini, diğerleri kendininkini görür) |
-| POST | `/api/offers` | 🔑 | Teklif ver `{listing_id, offered_listing_id?, offered_amount?, note?}` |
+| POST | `/api/offers` | 🎓 | Teklif ver `{listing_id, offered_listing_id?, offered_amount?, note?}` |
 | PUT | `/api/offers/{id}/accept\|reject\|cancel\|complete\|withdraw` | 🔑 ilgili taraf | Teklif durumunu değiştir |
 | GET | `/api/notifications` | 🔑 | Bildirimler |
 | GET | `/api/notifications/counts` | 🔑 | Menü sayaçları |
@@ -154,6 +160,7 @@ Güvenlik önlemlerinin özeti: [docs/guvenlik-notu.md](docs/guvenlik-notu.md)
 | 7 | T8: Satılık ilanda teklif fiyatın yarısından az olamaz | `TradeOfferService::create()` |
 | 10 | İstem tasarımı ve çıktı işleme; AI çıktısını doğrulama — D5: önerilen fiyat kategori medyanının ¼'ü ile 4 katı arasında | `AiSuggestionService::buildPrompt()`, `parse()`, `validate()` |
 | 9 | API çağrısını kendim yazıp test etmek, anahtarı ortam değişkeninde saklamak, E5: kullanıcıya saatte en fazla 5 e-posta | `BrevoMailer::send()`, `backend/.env`, `EmailListeners::notify()`, `tests/api_canli_test.php` |
+| 11 | V8: Öğrenci doğrulaması 365 gün geçerli; süresi dolan hesap otomatik doğrulanmamış olur, 30 gün kala uyarı | `StudentVerificationService::applyExpiry()`, `status()` |
 
 Ayrıntılar her haftanın raporunda (`docs/hafta-0N.md`), test: `php backend/tests/ogrenci_test.php` (H4–H7), `php backend/tests/api_integration_test.php` (H9) ve `php backend/tests/ai_test.php` (H10). Haftalık ilerleme raporları ve AI kullanım günlükleri: `docs/raporlar/`.
 
@@ -173,3 +180,4 @@ Her haftanın commit mesajı **"Hafta N [backend] / [frontend] / [docs]"** ile b
 | 8 | VİZE: Ara Sürüm, Entegrasyon ve Sözlü Hazırlık | [hafta-08.md](docs/hafta-08.md) · [demo senaryosu](docs/demo-senaryosu.md) | Değerlendirme modülü (R1–R4), bilinen hataların giderilmesi (backend klasör erişimi, MySQL GROUP BY uyumu), Docker + Render canlı yayın, `v0.8.0` | API adresi otomatik (localhost bağımlılığı kaldırıldı), değerlendirme formu, satıcı puanı, aldığım değerlendirmeler |
 | 9 | Harici API Entegrasyonu: Görsel/Bildirim | [hafta-09.md](docs/hafta-09.md) | `HttpClient` (zaman aşımı, yeniden deneme, 429/Retry-After, günlük), Cloudinary imzalı yükleme/silme + diske yedekleme, Brevo e-posta kancası (E1–E5), ortam değişkenleri (`.env`), migration 014, API günlüğü, yönetici uçları, 42 testlik entegrasyon testi | Cloudinary adresleri + boyuta göre küçültülmüş fotoğraf, Hesabım'da e-posta tercihi, yönetim panelinde harici servisler kartı ve test butonları, ana sayfada servis durumu |
 | 10 | Yapay Zekâ Bileşeni: Kategori ve Fiyat Önerisi | [hafta-10.md](docs/hafta-10.md) | `AiSuggestionService` (girdi hazırlama, maskeleme, site verisi, sürümlü istem, JSON şeması, D1–D8 doğrulama, kural tabanlı yedek), `GeminiProvider`, migration 015 `ai_suggestions` günlüğü, `POST /api/ai/suggest`, `GET /api/admin/ai-log`, önerilen fiyatı sunucunun yazması (K7), 56 testlik `ai_test.php` | İlan Ver'de "✨ Öneri al" kutusu (kaynak, gerekçe, güven, site verisi, uyarılar, uygula butonları), yönetim panelinde yapay zekâ günlüğü kartı |
+| 11 | İleri Modül: Öğrenci Doğrulama Modülü | [hafta-11.md](docs/hafta-11.md) | `StudentVerificationService` (okul e-postasına 6 haneli kod, V1–V8), migration 016 (`student_verifications`, `users.school_email` UNIQUE, geçerlilik süresi), `Auth::requireVerified()` erişim kısıtı, `/api/verification` uçları, 65 testlik `dogrulama_test.php` | Hesabım'da doğrulama kartı (kod gönder/doğrula, geri sayım, kalan deneme), İlan Ver ve ilan sayfasında "doğrulama gerekli" kutusu, yönetim panelinde doğrulama özeti ve yöntem/geçerlilik bilgisi |

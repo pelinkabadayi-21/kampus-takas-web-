@@ -23,7 +23,7 @@
 
 ## 3. Kayıt ve güvenlik (45 sn) — Hafta 5
 - **Gizli pencerede** *Kayıt Ol* sayfasını aç. Önce zayıf bir parola dene: kurallar kırmızı kalır.
-- `@bingol.edu.tr` uzantılı bir e-postayla kayıt ol → hesap **doğrulanmış öğrenci** olur. Ardından giriş yap.
+- `@bingol.edu.tr` uzantılı bir e-postayla kayıt ol ve giriş yap. Hafta 11: hesap **doğrulanmamış** başlar; Hesabım → **Öğrenci doğrulaması** ile okul e-postasına gelen kodu gir.
 - Adres çubuğuna `pages/yonetim.html` yaz → **"erişim yetkiniz yok"** mesajı çıkar (sunucu 403 döndürüyor).
 
 ## 4. İlan verme (45 sn) — Hafta 6

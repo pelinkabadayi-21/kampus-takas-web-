@@ -66,7 +66,17 @@
 - **Kota/maliyet koruması:** Kullanıcı başına saatte 20 öneri (A6). Öneri ucu giriş gerektirir.
 - **Anahtar:** `GEMINI_API_KEY` ortam değişkenindedir, istekte adreste değil `x-goog-api-key` başlığında gider (sunucu günlüklerine düşmez).
 
-## 8. OWASP Top 10 ile eşleştirme
+## 8. Öğrenci doğrulama (Hafta 11)
+- **Sahiplik kanıtı:** Okul alan adıyla kayıt olmak artık doğrulama sayılmaz (V7). Okul e-postasına gönderilen 6 haneli kodu girebilen kişi o posta kutusunun sahibidir.
+- **Kodun saklanması:** Kod `random_int` ile üretilir; veritabanına kodun kendisi değil kullanıcı ve adresle birlikte SHA-256 özeti yazılır. Karşılaştırma `hash_equals` ile yapılır (süre farkından bilgi sızmaz).
+- **Tahmin etmeye karşı:** Kod 15 dakika geçerli ve tek kullanımlık; 5 yanlış denemede iptal olur. Yeni kod istenince eskisi geçersizleşir. 1.000.000 olasılıktan en fazla 5 deneme yapılabilir.
+- **Kötüye kullanım:** Yeni kod için 60 sn bekleme; hesap başına günde 5, okul adresi başına saatte 5 kod. Böylece site başkasının posta kutusunu kodla doldurmak için kullanılamaz.
+- **Sahte hesap:** Bir okul e-postası yalnızca bir hesabı doğrulayabilir (`users.school_email` UNIQUE + serviste kontrol). Başka bir hesabın kayıt e-postası da kullanılamaz. Yönetici doğrulamayı kaldırsa bile okul adresi kayıtlı kalır, aynı adresle yeni hesap doğrulanamaz.
+- **Erişim kısıtı sunucuda:** İlan, teklif, yeni mesaj ve yapay zekâ önerisi uçları `Auth::requireVerified()` ile korunur (403). Arayüzdeki uyarılar sadece kolaylıktır.
+- **Süre:** Doğrulama 365 gün geçerlidir; süresi dolan hesap her istekte otomatik olarak doğrulanmamış sayılır (V8).
+- **Gizlilik:** Ekranda ve cevaplarda okul e-postası maskelenir (`pe***@bingol.edu.tr`). Kod e-postası kodu kimseyle paylaşmama uyarısı içerir. Canlıda (`debug` kapalı) kod asla API cevabında dönmez.
+
+## 9. OWASP Top 10 ile eşleştirme
 
 | OWASP riski | Projedeki önlem |
 |---|---|
@@ -75,9 +85,10 @@
 | A03 Enjeksiyon | Prepared statement, `esc()` |
 | A04 Güvensiz tasarım | Kayıtta rol seçilemiyor, yönetici kendi rolünü değiştiremiyor |
 | A05 Güvenlik yapılandırması | Güvenlik başlıkları, canlıda `debug` kapalı, `config.php` ve `.env` gizli, API anahtarları ortam değişkeninde (Hafta 9) |
-| A07 Kimlik doğrulama hataları | Parola kuralı, hesap kilidi, genel hata mesajı, token süresi |
+| A07 Kimlik doğrulama hataları | Parola kuralı, hesap kilidi, genel hata mesajı, token süresi; doğrulama kodunda deneme sınırı ve süre (Hafta 11) |
 
-## 9. Bilinen sınırlar / ileride yapılacaklar
+## 10. Bilinen sınırlar / ileride yapılacaklar
 - Şu an site HTTP üzerinde çalışıyor. Yayına alınırken HTTPS açılmalı ve `cookie_secure => true` yapılmalı.
-- "Parolamı unuttum" ve e-posta ile doğrulama henüz yok; e-posta gönderimi gerektirdiği için ileride eklenebilir. Öğrenci doğrulaması şimdilik okul e-postası alan adına ve yönetici onayına dayanıyor.
+- "Parolamı unuttum" henüz yok. Hafta 11'deki doğrulama kodu altyapısı (özetli, süreli, deneme sınırlı kod) bunun için de kullanılabilir.
+- Öğrenci doğrulaması okul e-postasına dayanıyor: okul e-postası mezuniyetten sonra da açık kalabilir. Bunu yıllık yenileme (V8) sınırlıyor ama tamamen çözmüyor; kesin çözüm okulun öğrenci bilgi sistemiyle entegrasyondur.
 - Hesap kilidi e-posta bazlıdır. Çok sayıda farklı hesabı deneyen bir saldırgana karşı IP bazlı sınırlama da eklenebilir.
