@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 ${u.is_verified == 1 && u.verify_method ? `<br><small class="muted">${u.verify_method === 'eposta' ? '📧 okul e-postası' : '🛡️ yönetici'}${
                   u.verified_until ? ' · ' + new Date(u.verified_until.replace(' ', 'T')).toLocaleDateString('tr-TR') + "'e kadar" : ''}</small>` : ''}</td>
               <td>${u.id == me.id ? '🛡️ Yönetici (siz)' : `
-                <select data-role="${u.id}">
+                <select data-role="${u.id}" aria-label="${esc(u.full_name)} rolü">
                   <option value="ogrenci" ${u.role === 'ogrenci' ? 'selected' : ''}>Öğrenci</option>
                   <option value="yonetici" ${u.role === 'yonetici' ? 'selected' : ''}>Yönetici</option>
                 </select>`}</td>

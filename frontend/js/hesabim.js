@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       <tr><th>E-posta bildirimi</th><td>
         <label><input type="checkbox" id="email-pref" ${u.email_notifications == 0 ? '' : 'checked'}>
           Yeni teklif, teklif kabulü ve takas iptalini e-postayla da gönder</label>
-        <small class="muted" id="email-pref-msg"></small></td></tr>
+        <small class="muted" id="email-pref-msg" role="status"></small></td></tr>
     </table>
     <button class="btn btn-outline" id="logout-btn">Çıkış yap</button>`;
   document.getElementById('logout-btn').addEventListener('click', logout);

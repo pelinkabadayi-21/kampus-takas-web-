@@ -30,7 +30,7 @@
       async function load() {
         const { data } = await apiGet('/notifications');
         list.innerHTML = data.map(n => `
-          <a class="notif ${n.is_read == 1 ? '' : 'unread'}" href="${esc(n.link || '#')}" data-id="${n.id}">
+          <a class="notif ${n.is_read == 1 ? '' : 'unread'}" href="${esc(n.link || 'bildirimler.html')}" data-id="${n.id}">
             <span class="notif-icon">${ICON[n.type] || '•'}</span>
             <span class="notif-text">${esc(n.content)}<br><small class="muted">${timeAgo(n.created_at)}</small></span>
           </a>`).join('') || '<p class="muted">Bildiriminiz yok.</p>';

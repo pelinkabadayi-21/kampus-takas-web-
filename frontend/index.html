@@ -19,7 +19,7 @@
   </section>
 
   <main class="container">
-    <div class="card">
+    <div class="card" role="status" aria-live="polite">
       <h2>Sistem Durumu</h2>
       <div><span id="api-status" class="status">API kontrol ediliyor…</span></div>
       <div><span id="db-status" class="status">Veritabanı kontrol ediliyor…</span></div>
@@ -38,18 +38,19 @@
 
     <div class="card">
       <h2>Modüller</h2>
-      <div class="modules">
-        <div class="module">🔐 Kayıt / Giriş / Roller<br><small>✅ Hazır (Hafta 5)</small></div>
-        <div class="module">📝 İlan Oluşturma<br><small>✅ Hazır</small></div>
-        <div class="module">🔎 Kategori / Arama<br><small>✅ Hazır</small></div>
-        <div class="module">💬 Mesajlaşma<br><small>✅ Hazır</small></div>
-        <div class="module">🔄 Takas Teklifi<br><small>✅ Hazır</small></div>
-        <div class="module">⭐ Değerlendirme<br><small>✅ Hazır (Hafta 8)</small></div>
-        <div class="module">🔔 Bildirim<br><small>✅ Hazır</small></div>
-        <div class="module">🌐 Harici API (Görsel depolama + E-posta)<br><small>✅ Hazır (Hafta 9)</small></div>
-        <div class="module">🤖 Yapay zekâ: kategori ve fiyat önerisi<br><small>✅ Hazır (Hafta 10)</small></div>
-        <div class="module">🤖 Yapay Zekâ Fiyat Önerisi<br><small>İleriki haftalar</small></div>
-      </div>
+      <ul class="modules">
+        <li class="module">🔐 Kayıt / Giriş / Roller</li>
+        <li class="module">📝 İlan Oluşturma ve Fotoğraf</li>
+        <li class="module">🔎 Kategori / Arama / Filtre</li>
+        <li class="module">💬 Mesajlaşma</li>
+        <li class="module">🔄 Takas Teklifi</li>
+        <li class="module">⭐ Değerlendirme</li>
+        <li class="module">🔔 Bildirim</li>
+        <li class="module">🌐 Görsel depolama + E-posta</li>
+        <li class="module">🤖 Yapay zekâ: kategori ve fiyat önerisi</li>
+        <li class="module">🎓 Öğrenci doğrulama</li>
+        <li class="module">📊 İlan / işlem istatistikleri</li>
+      </ul>
     </div>
   </main>
 

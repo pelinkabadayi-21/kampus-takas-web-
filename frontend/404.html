@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- Hafta 14: Bulunamayan sayfa. Canlı sunucuda (Docker/Apache) "ErrorDocument 404" ile gösterilir.
+     Herhangi bir adreste açılabildiği için bağlantılar ve stil kök adresten (/frontend/...) verilir. -->
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sayfa bulunamadı · Kampüs Takas</title>
+  <link rel="stylesheet" href="/frontend/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#icerik">İçeriğe atla</a>
+  <header class="navbar">
+    <a href="/frontend/index.html" class="logo">📚 Kampüs Takas</a>
+    <nav aria-label="Ana menü"><a href="/frontend/index.html">Ana Sayfa</a><a href="/frontend/pages/ilanlar.html">İlanlar</a></nav>
+  </header>
+  <main class="container" id="icerik" tabindex="-1">
+    <div class="card empty-state">
+      <h1 class="page-title">Sayfa bulunamadı</h1>
+      <p>Aradığınız sayfa taşınmış, silinmiş ya da adres yanlış yazılmış olabilir.</p>
+      <p><a class="btn" href="/frontend/pages/ilanlar.html">İlanlara göz at</a> <a class="btn btn-sm" href="/frontend/index.html">Ana sayfa</a></p>
+    </div>
+  </main>
+</body>
+</html>

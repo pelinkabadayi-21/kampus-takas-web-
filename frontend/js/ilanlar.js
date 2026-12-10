@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Kategori seçim kutusunu doldur
     const cats = await apiGet('/categories');
     const sel = form.elements.category_id;
-    sel.innerHTML = '<option value="">Tüm kategoriler</option>' +
+    sel.innerHTML = '<option value="">Tümü</option>' +
       cats.data.map(c => `<option value="${c.id}">${esc(c.name)} (${c.listing_count})</option>`).join('');
     if (params.get('category_id')) sel.value = params.get('category_id');
   } catch (e) { /* kategori yüklenemezse liste yine de denensin */ }
@@ -42,7 +42,7 @@ async function load(append = false) {
     const r = await apiGet('/listings', { ...filters, limit: PAGE_SIZE, offset });
     const html = r.items.map(i => listingCard(i)).join('');
     // Daha fazla ise ekle, değilse yeniden yaz
-    grid.innerHTML = append ? grid.innerHTML + html : (html || '<p class="muted">Bu filtrelere uygun ilan bulunamadı.</p>');
+    grid.innerHTML = append ? grid.innerHTML + html : (html || `<div class="empty-state"><p>Bu filtrelere uygun ilan bulunamadı.</p>${location.search ? '<a class="btn btn-sm" href="ilanlar.html">Filtreleri temizle</a>' : ''}</div>`);
     info.textContent = `${r.total} ilan bulundu`;
     // Hepsi gösterildiyse "Daha fazla" butonunu gizle
     document.getElementById('more').hidden = offset + PAGE_SIZE >= r.total;

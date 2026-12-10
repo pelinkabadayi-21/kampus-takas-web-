@@ -61,10 +61,15 @@ async function renderNav() {
     links.push([`${PAGES}giris.html`, 'Giriş'], [`${PAGES}kayit.html`, 'Kayıt Ol']);
   }
   // Bağlantıları HTML olarak menüye yaz
+  // Hafta 14: bulunulan sayfa aria-current ile işaretlenir (ekran okuyucu "geçerli sayfa" der, görsel olarak da altı çizili)
+  // İlan detayı menüde ayrı yer almadığı için "İlanlar" işaretlenir
+  const here = ({ 'ilan.html': 'ilanlar.html' })[location.pathname.split('/').pop()] || location.pathname.split('/').pop() || 'index.html';
+  nav.setAttribute('aria-label', 'Ana menü');
   nav.innerHTML = links.map(([href, text, counter, title]) =>
-      `<a href="${href}"${title ? ` title="${title}" aria-label="${title}"` : ''}>${esc(text)}${counter ? `<span class="nav-count" data-count="${counter}" hidden></span>` : ''}</a>`).join('')
-    + (u ? '<a href="#" id="logout-link">Çıkış</a>' : '');
-  document.getElementById('logout-link')?.addEventListener('click', e => { e.preventDefault(); logout(); });
+      `<a href="${href}"${href.split('/').pop() === here ? ' aria-current="page"' : ''}${title ? ` title="${title}" aria-label="${title}"` : ''}>${esc(text)}${counter ? `<span class="nav-count" data-count="${counter}" hidden></span>` : ''}</a>`).join('')
+    // Hafta 14: Çıkış bir işlem olduğu için bağlantı (<a href="#">) değil buton; klavyeyle Enter/Boşluk ile çalışır
+    + (u ? '<button type="button" class="nav-btn" id="logout-link">Çıkış</button>' : '');
+  document.getElementById('logout-link')?.addEventListener('click', logout);
   // Sayaçları hemen ve sonra her 30 saniyede bir güncelle
   if (u) { refreshCounts(); setInterval(refreshCounts, 30000); }
 }
@@ -88,15 +93,22 @@ async function refreshCounts() {
 function showFieldErrors(form, errors = {}) {
   // Önce eski hataları temizle
   form.querySelectorAll('.field-error').forEach(el => el.textContent = '');
-  form.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
+  form.querySelectorAll('.invalid').forEach(el => { el.classList.remove('invalid'); el.removeAttribute('aria-invalid'); });
   // Her hata mesajını ilgili alanın altına yaz, alanı kırmızı yap
   for (const [name, msg] of Object.entries(errors)) {
     const input = form.elements[name];
     if (!input) continue;
     input.classList.add('invalid');
+    input.setAttribute('aria-invalid', 'true');        // Hafta 14: ekran okuyucu alanın hatalı olduğunu söyler
     const box = input.closest('.field')?.querySelector('.field-error');
-    if (box) box.textContent = msg;
+    if (box) {
+      box.textContent = msg;
+      if (!box.id) box.id = 'err-' + name;
+      input.setAttribute('aria-describedby', box.id);   // ve hata metnini okur
+    }
   }
+  // İlk hatalı alana odaklan: kullanıcı uzun formda hatayı aramak zorunda kalmasın
+  form.querySelector('.invalid')?.focus();
 }
 
 // Girişten sonra dönülecek adresi alır; sadece site içi adreslere izin verir (açık yönlendirme saldırısına karşı).
@@ -107,8 +119,27 @@ function safeNext(fallback) {
   return n && n.startsWith('/') && !n.startsWith('//') ? n : fallback;
 }
 
+/**
+ * Hafta 14 – Erişilebilirlik: her sayfada ortak düzenlemeler (12 sayfaya ayrı ayrı yazmak yerine tek yerde).
+ *  - "İçeriğe atla" bağlantısı: klavye kullanıcısı Tab'a ilk bastığında menüyü atlayıp içeriğe geçebilir.
+ *  - Mesaj kutuları (id'si "msg"/"error" ile bitenler) role="status": içerik değişince ekran okuyucu okur.
+ */
+function a11yInit() {
+  const main = document.querySelector('main');
+  if (main && !document.querySelector('.skip-link')) {
+    if (!main.id) main.id = 'icerik';
+    main.tabIndex = -1;
+    const a = document.createElement('a');
+    a.href = '#' + main.id; a.className = 'skip-link'; a.textContent = 'İçeriğe atla';
+    document.body.prepend(a);
+  }
+  document.querySelectorAll('div[id$="msg"],p[id$="msg"],small[id$="msg"],[id$="-error"]').forEach(el => {
+    if (!el.closest('[aria-live],[role=status],[role=alert]')) el.setAttribute('role', 'status');
+  });
+}
+
 // Sayfa yüklenince menüyü çiz
-document.addEventListener('DOMContentLoaded', renderNav);
+document.addEventListener('DOMContentLoaded', () => { a11yInit(); renderNav(); });
 
 // Kullanıcı hatalı alanı düzeltmeye başlayınca o alanın hata mesajını temizle
 // Kullanıcı hatalı alana yazmaya başlayınca kırmızılığı kaldır
