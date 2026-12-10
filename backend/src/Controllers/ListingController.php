@@ -14,7 +14,7 @@ class ListingController
     {
         // Sadece izin verilen filtre parametrelerini al, diğerlerini yok say
         $allowed = ['q', 'category_id', 'listing_type', 'item_condition', 'min_price', 'max_price', 'user_id', 'sort', 'limit', 'offset'];
-        Response::json(['success' => true] + $this->service->search(array_intersect_key($_GET, array_flip($allowed))));
+        Response::json(['success' => true] + $this->service->search(Request::query($allowed)));
     }
 
     // GET /api/listings/options   (form seçenekleri)

@@ -77,7 +77,10 @@ class TradeOfferService
                 // Amaç: Satıcıyı çok düşük, ciddi olmayan tekliflerle uğraştırmamak.
                 // Öğrenci kuralı T8: teklif, fiyatın yarısından az olamaz
                 elseif (is_numeric($amount) && $listing['price'] !== null && $amount < $listing['price'] / 2) {
-                    $e['offered_amount'] = 'Teklif, ilan fiyatının yarısından (' . number_format($listing['price'] / 2, 0, ',', '.') . ' ₺) az olamaz';
+                    // Hafta 13 – Hata B4: Sınır eskiden tam sayıya yuvarlanıp yazılıyordu (99 ₺'lik ilanda "50 ₺" yazıp 49,50'yi kabul ediyordu).
+                    // Artık kuraldaki gerçek sınır kuruşuyla yazılır: "49,50 ₺".
+                    $half = $listing['price'] / 2;
+                    $e['offered_amount'] = 'Teklif, ilan fiyatının yarısından (' . number_format($half, fmod($half, 1) ? 2 : 0, ',', '.') . ' ₺) az olamaz';
                 }
                 break;
             case 'takas':

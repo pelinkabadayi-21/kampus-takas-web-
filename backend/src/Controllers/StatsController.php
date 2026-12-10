@@ -8,7 +8,7 @@ class StatsController
     public function overview(): void
     {
         Auth::requireUser();
-        Response::json(['success' => true, 'data' => $this->service->overview($_GET)]);
+        Response::json(['success' => true, 'data' => $this->service->overview(Request::query())]);
     }
 
     // GET /api/stats/me — giriş yapan kullanıcının kendi istatistikleri
@@ -21,7 +21,8 @@ class StatsController
     public function export(): void
     {
         Auth::requireUser();
-        $f = $this->service->csv($_GET, (string) ($_GET['dataset'] ?? 'seri'));
+        $q = Request::query();
+        $f = $this->service->csv($q, (string) ($q['dataset'] ?? 'seri'));
         header('Content-Type: text/csv; charset=utf-8');
         // Tarayıcı dosyayı göstermesin, verilen adla indirsin
         header('Content-Disposition: attachment; filename="' . $f['filename'] . '"');

@@ -135,6 +135,12 @@ class ListingRepository extends BaseRepository
         return (int) $this->fetchOne("SELECT COUNT(*) AS n FROM listings l $where", $params)['n'];
     }
 
+    /** LIKE için kaçırma: ! → !!, % → !%, _ → !_  (ESCAPE '!' ile birlikte kullanılır; MySQL ve SQLite'ta aynı çalışır) */
+    public static function escapeLike(string $s): string
+    {
+        return str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $s);
+    }
+
     /** Arama ve filtrelerden SQL WHERE koşulunu ve parametrelerini oluşturur (değerler ? ile güvenli gönderilir). */
     private function buildWhere(array $f): array
     {
@@ -144,7 +150,13 @@ class ListingRepository extends BaseRepository
         $status = $f['status'] ?? 'aktif';
         if ($status !== 'hepsi') { $w[] = 'l.status = ?'; $p[] = $status; }
         // Arama kelimesi: başlıkta veya açıklamada geçsin (% = herhangi bir metin)
-        if (!empty($f['q']))            { $w[] = '(l.title LIKE ? OR l.description LIKE ?)'; $p[] = "%{$f['q']}%"; $p[] = "%{$f['q']}%"; }
+        // Hafta 13 – Hata B1: LIKE'ta % ve _ joker karakterdir. Eskiden "%" veya "_" araması BÜTÜN ilanları getiriyordu.
+        // Kullanıcının yazdığı % ve _ işaretleri "!" ile kaçırılır, böylece harfi harfine aranır.
+        // Hata B5: Baştaki/sondaki boşluk da kırpılır; eskiden "  defter  " araması hiçbir şey bulmuyordu.
+        if (isset($f['q']) && trim((string) $f['q']) !== '') {
+            $like = '%' . self::escapeLike(trim((string) $f['q'])) . '%';
+            $w[] = "(l.title LIKE ? ESCAPE '!' OR l.description LIKE ? ESCAPE '!')"; $p[] = $like; $p[] = $like;
+        }
         // Kategori filtresi
         if (!empty($f['category_id']))  { $w[] = 'l.category_id = ?';  $p[] = (int) $f['category_id']; }
         // Tür filtresi (satis / takas / bagis)

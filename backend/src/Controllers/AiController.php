@@ -15,7 +15,7 @@ class AiController
         // Hafta 11 – V6: Öneri sadece ilan verebilenlere (doğrulanmış öğrenci); yapay zekâ kotası da korunur
         $user = Auth::requireVerified('Yapay zekâ önerisi almak');
         $isMultipart = str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'multipart/form-data');
-        $input = $isMultipart ? $_POST : Request::json();
+        $input = $isMultipart ? Request::assertScalars($_POST) : Request::json();
         $image = $isMultipart && !empty($_FILES['image']['tmp_name']) ? $this->prepareImage($_FILES['image']) : null;
 
         Response::json(['success' => true, 'data' => $this->service->suggest($input, $image, (int) $user['id'])]);
