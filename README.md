@@ -23,6 +23,7 @@ Kampüs içi ikinci el kitap ve eşya **ilan, takas ve mesajlaşma** platformu.
 | Yapay zekâ: kategori ve fiyat önerisi (Gemini, çıktı doğrulama, kural tabanlı yedek, AI kullanım günlüğü) | ✅ Hafta 10 |
 | Öğrenci doğrulama (okul e-postasına kod, erişim kısıtı, kötüye kullanım önleme, yıllık yenileme) | ✅ Hafta 11 |
 | İlan/işlem istatistikleri (grafikler, CSV dışa aktarma, haftalık özet bildirimi) | ✅ Hafta 12 |
+| Test ve hata ayıklama (birim, entegrasyon, uçtan uca, sınır testleri; tek komutla test raporu; hata listesi) | ✅ Hafta 13 |
 | Bağış modu · Konum bazlı buluşma | 🟡 Bağış ilanı ve önerilen buluşma noktaları (Hafta 6) |
 
 ## Teknolojiler
@@ -86,6 +87,9 @@ Alternatif: **+ New → Blueprint** → bu depoyu seç (`render.yaml` ayarları 
    php backend/tests/ai_test.php                # Hafta 10 (sahte yapay zekâ cevaplarıyla)
    php backend/tests/dogrulama_test.php         # Hafta 11 (sahte e-posta ve saatle)
    php backend/tests/istatistik_test.php        # Hafta 12 (elle hesaplanmış küçük veriyle)
+   php backend/tests/sinir_test.php             # Hafta 13 (sınır ve hata senaryoları)
+   php backend/tests/e2e_test.php               # Hafta 13 (uçtan uca HTTP; Apache açık olmalı)
+   php backend/tests/calistir.php --rapor       # Hafta 13: hepsini çalıştırır, docs/test-sonuc-raporu.md yazar
    php backend/tests/api_canli_test.php         # Hafta 9 (gerçek servislerle; .env gerekir)
    ```
    (Alternatif: phpMyAdmin → İçe aktar → `backend/database/schema.sql`. Bu yolla sadece tablolar ve kategoriler gelir.)
@@ -169,8 +173,9 @@ Güvenlik önlemlerinin özeti: [docs/guvenlik-notu.md](docs/guvenlik-notu.md)
 | 9 | API çağrısını kendim yazıp test etmek, anahtarı ortam değişkeninde saklamak, E5: kullanıcıya saatte en fazla 5 e-posta | `BrevoMailer::send()`, `backend/.env`, `EmailListeners::notify()`, `tests/api_canli_test.php` |
 | 11 | V8: Öğrenci doğrulaması 365 gün geçerli; süresi dolan hesap otomatik doğrulanmamış olur, 30 gün kala uyarı | `StudentVerificationService::applyExpiry()`, `status()` |
 | 12 | Metrik/hesap mantığı ve görselleştirme — I8: en çok takas edilen kategori (işlem sayısı → ilgi oranı → medyan süre, en az 3 işlem); SVG grafikler ve haftalık özet bildirimi | `StatsService::topCategory()`, `buckets()`, `rate()`, `median()`, `frontend/js/grafik.js` |
+| 13 | Kendi testlerim (sınır ve hata senaryoları: T8 tam sınırı, arama özel karakterleri, liste girdisi, ondalık puan, parola bayt sınırı) ve B2 hatasının adım adım ayıklanması | `backend/tests/sinir_test.php`, `Request::assertScalars()`, `docs/hata-listesi.md` |
 
-Ayrıntılar her haftanın raporunda (`docs/hafta-0N.md`), test: `php backend/tests/ogrenci_test.php` (H4–H7), `php backend/tests/api_integration_test.php` (H9) ve `php backend/tests/ai_test.php` (H10). Haftalık ilerleme raporları ve AI kullanım günlükleri: `docs/raporlar/`.
+Ayrıntılar her haftanın raporunda (`docs/hafta-0N.md`), test: `php backend/tests/ogrenci_test.php` (H4–H7), `php backend/tests/api_integration_test.php` (H9), `php backend/tests/ai_test.php` (H10) ve `php backend/tests/sinir_test.php` (H13). Haftalık ilerleme raporları ve AI kullanım günlükleri: `docs/raporlar/`.
 
 ## Haftalık İlerleme
 
@@ -190,3 +195,4 @@ Her haftanın commit mesajı **"Hafta N [backend] / [frontend] / [docs]"** ile b
 | 10 | Yapay Zekâ Bileşeni: Kategori ve Fiyat Önerisi | [hafta-10.md](docs/hafta-10.md) | `AiSuggestionService` (girdi hazırlama, maskeleme, site verisi, sürümlü istem, JSON şeması, D1–D8 doğrulama, kural tabanlı yedek), `GeminiProvider`, migration 015 `ai_suggestions` günlüğü, `POST /api/ai/suggest`, `GET /api/admin/ai-log`, önerilen fiyatı sunucunun yazması (K7), 56 testlik `ai_test.php` | İlan Ver'de "✨ Öneri al" kutusu (kaynak, gerekçe, güven, site verisi, uyarılar, uygula butonları), yönetim panelinde yapay zekâ günlüğü kartı |
 | 11 | İleri Modül: Öğrenci Doğrulama Modülü | [hafta-11.md](docs/hafta-11.md) | `StudentVerificationService` (okul e-postasına 6 haneli kod, V1–V8), migration 016 (`student_verifications`, `users.school_email` UNIQUE, geçerlilik süresi), `Auth::requireVerified()` erişim kısıtı, `/api/verification` uçları, 65 testlik `dogrulama_test.php` | Hesabım'da doğrulama kartı (kod gönder/doğrula, geri sayım, kalan deneme), İlan Ver ve ilan sayfasında "doğrulama gerekli" kutusu, yönetim panelinde doğrulama özeti ve yöntem/geçerlilik bilgisi |
 | 12 | Raporlama/Bildirim: İlan/İşlem İstatistikleri | [hafta-12.md](docs/hafta-12.md) | `StatsRepository` (GROUP BY toplulaştırma sorguları), `StatsService` (I1–I8: işlem tanımı, boş günleri 0 ile doldurma, medyan, az veri, en çok takas edilen kategori), CSV dışa aktarma, haftalık özet bildirimi + `scripts/haftalik_ozet.php` zamanlanmış görev, migration 017 (`completed_at`, `stat_reports`), 67 testlik `istatistik_test.php` | İstatistik panosu (`istatistikler.html`): KPI kutuları, kendi yazdığımız SVG grafikler (çizgi, çubuk, sütun, huni), tablo görünümü, filtreler, CSV ve yazdır/PDF, benim istatistiklerim, yönetici haftalık özet butonu |
+| 13 | Test ve Hata Ayıklama | [hafta-13.md](docs/hafta-13.md) · [test raporu](docs/test-sonuc-raporu.md) · [hata listesi](docs/hata-listesi.md) | 75 kontrollük `sinir_test.php`, 30 kontrollük uçtan uca `e2e_test.php`, test çalıştırıcı `calistir.php` (katman, kural kapsamı %97, otomatik rapor), 5 hatanın düzeltilmesi: B1 arama `%`/`_`, B2 liste girdisi → "Array", B3 ondalık puan, B4 T8 mesajı, B5 boşluklu arama | — (arama düzeltmeleri sunucu tarafında; sayfalar değişmedi) |
