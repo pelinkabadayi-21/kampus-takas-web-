@@ -1,165 +1,143 @@
 # 📚 Kampüs Takas
 
-Kampüs içi ikinci el kitap ve eşya **ilan, takas ve mesajlaşma** platformu.
+Üniversite öğrencileri için ikinci el **kitap ve eşya ilan, takas ve mesajlaşma** platformu.
 
-> Bilgisayar Uygulamaları I – Proje Tabanlı Ders · **P20 – Kampüs İkinci El Kitap ve Eşya Takas** · Zorluk: Orta
+**🌐 Canlı:** https://kampus-takas.onrender.com &nbsp;·&nbsp; **Ders:** Bilgisayar Uygulamaları I – Proje Tabanlı · **P20 – Kampüs İkinci El Kitap ve Eşya Takas** · Bingöl Üniversitesi, Bilgisayar Programcılığı
 
-## Problem
-Öğrenciler ders kitaplarını ve eşyalarını değerinde alıp satamıyor, çoğu çöpe gidiyor. Bu platform dairesel ekonomiye katkı sağlayarak hem tasarruf hem israfın azalmasını hedefler.
+![İlanlar sayfası](docs/img/ilanlar.png)
 
-## Modüller
-| Modül | Durum |
+## İçindekiler
+[Ne işe yarar](#ne-işe-yarar) · [Hızlı başlangıç](#hızlı-başlangıç-xampp) · [Kullanım](#kullanım) · [Ortam değişkenleri](#ortam-değişkenleri) · [Testler](#testler) · [Canlıya alma](#canlıya-alma) · [Proje yapısı](#proje-yapısı) · [Dokümantasyon](#dokümantasyon) · [Sorun giderme](#sorun-giderme) · [Öğrenci bölümleri](#öğrencinin-kendi-geliştirdiği-bölümler) · [Haftalık ilerleme](#haftalık-ilerleme)
+
+## Ne işe yarar
+Öğrenciler ders kitaplarını ve eşyalarını değerinde satamıyor, çoğu çöpe gidiyor. Kampüs Takas'ta öğrenci ilan açar; diğerleri **satın almak, takas etmek veya bağış istemek** için teklif verir, ilan üzerinden mesajlaşır, takas bitince birbirini değerlendirir.
+
+| Özellik | Açıklama |
 |---|---|
-| Proje iskeleti, mimari, veri modeli | ✅ Hafta 3 |
-| Veritabanı, migration, örnek veri, CRUD veri erişim katmanı | ✅ Hafta 4 |
-| Kayıt / giriş, parola hash, oturum, rol tabanlı erişim (öğrenci/yönetici) | ✅ Hafta 5 |
-| İlan oluşturma (form, fotoğraf yükleme, düzenleme, yayından kaldırma) | ✅ Hafta 6 |
-| Kategori / arama / filtre | ✅ Hafta 4 + 6 |
-| Mesajlaşma (gelen kutusu, sohbet, okundu bilgisi, spam/flood koruması) | ✅ Hafta 7 |
-| Takas teklifi (durum makinesi: kabul/red/geri çek/tamamla/vazgeç) | ✅ Hafta 7 |
-| Değerlendirme (yıldız + yorum, satıcı puanı) | ✅ Hafta 8 |
-| Bildirim (olay tabanlı kanca, menü sayaçları) | ✅ Hafta 7 |
-| Harici API: Cloudinary görsel depolama + Brevo e-posta bildirimi (hata, zaman aşımı, hız sınırı yönetimi) | ✅ Hafta 9 |
-| Yapay zekâ: kategori ve fiyat önerisi (Gemini, çıktı doğrulama, kural tabanlı yedek, AI kullanım günlüğü) | ✅ Hafta 10 |
-| Öğrenci doğrulama (okul e-postasına kod, erişim kısıtı, kötüye kullanım önleme, yıllık yenileme) | ✅ Hafta 11 |
-| İlan/işlem istatistikleri (grafikler, CSV dışa aktarma, haftalık özet bildirimi) | ✅ Hafta 12 |
-| Test ve hata ayıklama (birim, entegrasyon, uçtan uca, sınır testleri; tek komutla test raporu; hata listesi) | ✅ Hafta 13 |
-| Bağış modu · Konum bazlı buluşma | 🟡 Bağış ilanı ve önerilen buluşma noktaları (Hafta 6) |
+| 🔐 Hesap ve roller | Kayıt, giriş, öğrenci / yönetici rolü, hatalı denemede hesap kilidi |
+| 🎓 Öğrenci doğrulama | Okul e-postasına 6 haneli kod; doğrulanmamış hesap ilan/teklif veremez |
+| 📝 İlanlar | Satış / takas / bağış, 5 fotoğrafa kadar, arama, kategori ve fiyat filtresi |
+| 🤖 Yapay zekâ önerisi | Başlık ve fotoğraftan kategori + fiyat önerisi (Gemini; yoksa kural tabanlı) |
+| 💬 Mesajlaşma | İlan üzerinden sohbet, okundu bilgisi, spam koruması |
+| 🔄 Takas teklifi | Kabul / red / geri çek / tamamla; kabul edilince diğer teklifler otomatik kapanır |
+| ⭐ Değerlendirme | Tamamlanan takastan sonra 1–5 yıldız ve yorum |
+| 🔔 Bildirim | Site içi bildirim ve isteğe bağlı e-posta (Brevo) |
+| 📊 İstatistikler | Grafikler, CSV dışa aktarma, yöneticiye haftalık özet |
+| ♿ Erişilebilirlik | Klavyeyle kullanım, ekran okuyucu etiketleri, yeterli renk kontrastı, telefona uygun |
 
-## Teknolojiler
-- **Backend:** PHP 8 (katmanlı mimari, PDO), REST/JSON API
-- **Veritabanı:** MySQL / MariaDB
-- **Frontend:** HTML5, CSS3, JavaScript (fetch API)
-- **Harici servisler:** Cloudinary (görsel depolama), Brevo (e-posta), Google Gemini (yapay zekâ önerisi) — anahtarlar ortam değişkeninde
-- **Ortam:** XAMPP, Git/GitHub
+**Teknolojiler:** PHP 8 (katmanlı mimari, PDO) · MySQL / MariaDB · HTML, CSS, JavaScript (kütüphanesiz) · Cloudinary, Brevo, Google Gemini (isteğe bağlı) · Docker + Render
 
-## Klasör Yapısı
-```
-backend/    PHP API  (Controllers → Services → Repositories)
-  database/   migrations/, seeds/, migrate.php, schema.sql
-  tests/      modül testleri (api_integration_test.php veritabanı sunucusu olmadan çalışır)
-  .env.example  API anahtarlarının adları (gerçek .env GitHub'a yüklenmez)
-frontend/   HTML/CSS/JS arayüz
-docs/       ER diyagramı, mimari şema, güvenlik notu, haftalık raporlar
-```
-Ayrıntı: [docs/mimari.md](docs/mimari.md) · Veri modeli: [docs/er-diyagrami.md](docs/er-diyagrami.md)
+## Hızlı başlangıç (XAMPP)
+Gerekenler: [XAMPP](https://www.apachefriends.org) (PHP 8.1+). Git isteğe bağlı.
 
-## 🌐 Canlı Yayın (Render)
-
-Proje Docker ile Render'da ücretsiz yayınlanır. Tek konteynerde PHP 8.2 + Apache + MariaDB çalışır (`Dockerfile`, `docker/start.sh`).
-
-1. https://render.com → **GitHub ile kayıt ol** ve Render'a bu depoya erişim izni ver.
-2. **+ New → Web Service** → `kampus-takas-web-` deposunu seç.
-3. **Language:** `Docker` (otomatik algılanır) · **Region:** Frankfurt · **Instance Type:** `Free` → **Deploy Web Service**.
-4. Kurulum 5–8 dakika sürer. Logs'ta `Kampüs Takas yayında` yazısı çıkınca link hazırdır: `https://<servis-adı>.onrender.com` (otomatik olarak `/frontend/` sayfasına yönlenir).
-
-Alternatif: **+ New → Blueprint** → bu depoyu seç (`render.yaml` ayarları otomatik doldurur).
-
-**Harici servisler (Hafta 9, isteğe bağlı):** Servis → **Environment** → aşağıdaki değişkenleri ekle → **Save, rebuild and deploy**. Girilmezse site yine çalışır; fotoğraflar diske kaydedilir, e-posta gönderilmez.
-
-| Değişken | Nereden alınır |
-|---|---|
-| `CLOUDINARY_URL` | cloudinary.com → Dashboard → *API Environment variable* (`cloudinary://KEY:SECRET@HESAP`) |
-| `BREVO_API_KEY` | brevo.com → SMTP & API → API Keys |
-| `MAIL_FROM` | Brevo → Senders bölümünde doğrulanmış gönderen adresi |
-| `GEMINI_API_KEY` | aistudio.google.com → Get API key (Hafta 10; yoksa öneriler kural tabanlı) |
-
-> **Ücretsiz plan sınırları:** 15 dakika kullanılmazsa servis uyur, ilk açılış yaklaşık 1 dakika sürer. Disk kalıcı değildir; her açılışta veritabanı örnek veriyle yeniden kurulur. `CLOUDINARY_URL` girilmediyse yüklenen fotoğraflar da silinir (girildiyse Cloudinary'de kalıcıdır).
-
-## Kurulum (XAMPP)
-1. Depoyu `C:\xampp\htdocs\` içine klonla:
+1. **İndir** → `C:\xampp\htdocs\` içine:
    ```bash
    git clone https://github.com/pelinkabadayi-21/kampus-takas-web-.git
    ```
-2. XAMPP'ten **Apache** ve **MySQL**'i başlat.
-3. `backend/config/config.example.php` dosyasını kopyalayıp adını `config.php` yap, gerekirse şifreyi düzenle.
-   İsteğe bağlı (Hafta 9): `backend/.env.example` dosyasını `backend/.env` olarak kopyalayıp Cloudinary / Brevo anahtarlarını yaz. **Anahtarlar `config.php`'ye veya koda yazılmaz.**
-4. XAMPP Kontrol Paneli → **Shell** → veritabanını kur ve örnek veriyi yükle:
+   Git yoksa: GitHub → **Code → Download ZIP** → çıkar → klasör adı `kampus-takas-web-` olsun.
+2. **XAMPP Kontrol Paneli** → **Apache** ve **MySQL** → *Start*.
+3. **Veritabanını kur** (XAMPP Kontrol Paneli → **Shell**):
    ```bash
    cd C:\xampp\htdocs\kampus-takas-web-
    php backend/database/migrate.php --fresh --seed
-   php backend/tests/crud_test.php
-   php backend/tests/auth_test.php
-   php backend/tests/listing_test.php
-   php backend/tests/offer_message_test.php
-   php backend/tests/ogrenci_test.php
-   php backend/tests/api_integration_test.php   # Hafta 9 (sahte servis cevaplarıyla)
-   php backend/tests/ai_test.php                # Hafta 10 (sahte yapay zekâ cevaplarıyla)
-   php backend/tests/dogrulama_test.php         # Hafta 11 (sahte e-posta ve saatle)
-   php backend/tests/istatistik_test.php        # Hafta 12 (elle hesaplanmış küçük veriyle)
-   php backend/tests/sinir_test.php             # Hafta 13 (sınır ve hata senaryoları)
-   php backend/tests/e2e_test.php               # Hafta 13 (uçtan uca HTTP; Apache açık olmalı)
-   php backend/tests/calistir.php --rapor       # Hafta 13: hepsini çalıştırır, docs/test-sonuc-raporu.md yazar
-   php backend/tests/api_canli_test.php         # Hafta 9 (gerçek servislerle; .env gerekir)
    ```
-   (Alternatif: phpMyAdmin → İçe aktar → `backend/database/schema.sql`. Bu yolla sadece tablolar ve kategoriler gelir.)
-5. Test:
-   - API: http://localhost/kampus-takas-web-/backend/public/api/health
-   - Site: http://localhost/kampus-takas-web-/frontend/
+4. **Kontrol et:**
+   ```bash
+   php backend/scripts/kontrol.php --url=http://localhost/kampus-takas-web-
+   ```
+   → `SONUÇ: Hata yok ✔` (API anahtarı yoksa birkaç ⚠ uyarı normal).
+5. **Aç:** http://localhost/kampus-takas-web-/frontend/ → "API çalışıyor" ve "Veritabanı bağlı" yazmalı.
 
-Örnek hesaplar (tüm veriler uydurmadır):
+`config.php` oluşturmak gerekmez. MySQL şifren varsa veya harici servisleri açmak istiyorsan `backend/.env.example` dosyasını `backend/.env` olarak kopyalayıp doldur ([ortam değişkenleri](#ortam-değişkenleri)). Ayrıntılı kurulum ve sorunlar: [docs/dagitim.md](docs/dagitim.md).
+
+## Kullanım
+Örnek veride bütün kişiler ve ilanlar **uydurmadır**.
 
 | Rol | E-posta | Parola |
 |---|---|---|
 | Öğrenci (doğrulanmış) | `deniz.soylu1@ogrenci.example.com` | `Test1234!` |
-| Öğrenci (doğrulanmamış, Hafta 11 denemesi için) | `mert.soylu3@ogrenci.example.com` | `Test1234!` |
+| Öğrenci (doğrulanmamış) | `mert.soylu3@ogrenci.example.com` | `Test1234!` |
 | Yönetici | `yonetici@ogrenci.example.com` | `Yonetici1234!` |
 
-Ana sayfada **"API çalışıyor"** ve **"Veritabanı bağlı"** yazıyorsa kurulum tamamdır.
+**5 dakikalık tur:**
+1. **İlanlar** → arama kutusu ve filtreler (kategori, tür, fiyat) → bir ilana tıkla.
+2. Deniz ile giriş yap → **＋ İlan Ver** → başlığı yaz → **✨ Öneri al** → kategori ve fiyat önerisi → yayınla.
+3. Başka birinin ilanında **💰 Fiyat teklif et** (takas ilanında **🔄 Takas teklif et**) ve **Mesaj gönder**.
+4. İlan sahibi olarak **🔄 Teklifler** → teklifi kabul et → takas bitince tamamla → **Değerlendir**.
+5. **📊 İstatistikler** → grafikler, CSV indir. Yönetici ile **🛡️ Yönetim** → kullanıcılar, harici servisler, yapay zekâ günlüğü.
 
-## API Uç Noktaları
-🔓 herkese açık · 🔑 giriş gerekli · 🎓 doğrulanmış öğrenci (Hafta 11) · 🛡️ sadece yönetici
+Mert ile giriş yapınca ilan veremediğini, **Hesabım → 🎓 Öğrenci doğrulaması** ile okul e-postasına kod alması gerektiğini görürsün.
 
-| Yöntem | Adres | Erişim | Açıklama |
-|---|---|---|---|
-| GET | `/api/health` | 🔓 | API, veritabanı ve harici servis durumu (anahtarlar gösterilmez) |
-| POST | `/api/auth/register` | 🔓 | Kayıt ol |
-| POST | `/api/auth/login` | 🔓 | Giriş yap (HttpOnly çerez + token döner) |
-| POST | `/api/auth/logout` | 🔑 | Çıkış yap (token sunucudan silinir) |
-| GET | `/api/auth/me` | 🔑 | Giriş yapmış kullanıcı |
-| POST | `/api/ai/suggest` | 🎓 | Kategori ve fiyat önerisi (Hafta 10). JSON veya multipart (+ `image`) |
-| GET | `/api/verification` | 🔑 | Öğrenci doğrulama durumu, bekleyen kod, geçerlilik sonu (Hafta 11) |
-| POST | `/api/verification/request` | 🔑 | Okul e-postasına 6 haneli kod gönder `{school_email}` (Hafta 11) |
-| POST | `/api/verification/confirm` | 🔑 | Kodu doğrula `{code}` (Hafta 11) |
-| GET | `/api/admin/verifications` | 🛡️ | Son 7 günün doğrulama özeti (Hafta 11) |
-| GET | `/api/stats` | 🔑 | İlan/işlem istatistikleri `?range=7/30/90/365` veya `?from=&to=`, `&category=` (Hafta 12) |
-| GET | `/api/stats/me` | 🔑 | Kendi istatistiklerim (Hafta 12) |
-| GET | `/api/stats/export` | 🔑 | CSV indir `?dataset=ozet/seri/kategori/tur` + aynı filtreler (Hafta 12) |
-| POST | `/api/admin/stats/weekly-summary` | 🛡️ | Geçen haftanın özetini yöneticilere bildir `{week_start?, force?}` (Hafta 12) |
-| GET | `/api/admin/stats/reports` | 🛡️ | Gönderilen haftalık özetler (Hafta 12) |
-| PUT | `/api/me/preferences` | 🔑 | E-posta bildirimi aç/kapat `{email_notifications}` (Hafta 9) |
-| GET | `/api/categories` | 🔓 | Kategori listesi (aktif ilan sayısıyla) |
-| GET | `/api/listings` | 🔓 | İlan listesi (sadece yayındakiler). Filtreler: `q`, `category_id`, `listing_type`, `item_condition`, `min_price`, `max_price`, `sort` (yeni/ucuz/pahali), `limit`, `offset` |
-| GET | `/api/listings/options` | 🔓 | Form seçenekleri (durumlar, buluşma noktaları, limitler) |
-| GET | `/api/listings/{id}` | 🔓 | İlan detayı (kategori, sahip, fotoğraflar); kaldırılmış ilanı sadece sahibi/yönetici görür |
-| GET | `/api/me/listings` | 🔑 | Kendi ilanlarım (tüm durumlar) |
-| POST | `/api/listings` | 🎓 | İlan oluştur (sahibi oturumdan alınır) |
-| PUT | `/api/listings/{id}` | 🔑 sahibi / 🛡️ | İlan güncelle (JSON, kısmi) |
-| DELETE | `/api/listings/{id}` | 🔑 sahibi / 🛡️ | İlan sil (fotoğraf dosyaları da silinir) |
-| POST | `/api/listings/{id}/images` | 🔑 sahibi / 🛡️ | Fotoğraf yükle (`multipart/form-data`, alan: `image`; JPG/PNG/WEBP, ≤ 5 MB, ≤ 5 adet). Cloudinary ayarlıysa oraya, değilse diske; cevaptaki `storage` alanı nereye kaydedildiğini söyler |
-| DELETE | `/api/listings/{id}/images/{imageId}` | 🔑 sahibi / 🛡️ | Fotoğraf sil |
-| PUT | `/api/listings/{id}/images/{imageId}/cover` | 🔑 sahibi / 🛡️ | Kapak fotoğrafı yap |
-| GET | `/api/admin/users` | 🛡️ | Kullanıcı listesi |
-| PUT | `/api/admin/users/{id}/role` | 🛡️ | Rol değiştir (`ogrenci` / `yonetici`) |
-| PUT | `/api/admin/users/{id}/verify` | 🛡️ | Öğrenci doğrulamasını aç/kapat |
-| GET | `/api/admin/stats` | 🛡️ | Yönetici istatistikleri (öğrenci bölümü, Hafta 5) |
-| GET | `/api/admin/ai-log` | 🛡️ | Yapay zekâ kullanım günlüğü: 7 günlük özet, son öneriler (Hafta 10) |
-| GET | `/api/admin/integrations` | 🛡️ | Harici servis durumu, son 24 saat özeti, son çağrılar (Hafta 9) |
-| POST | `/api/admin/integrations/test` | 🛡️ | `{service: "email"\|"image"}` canlı deneme (Hafta 9) |
-| GET | `/api/messages` | 🔑 | Gelen kutusu |
-| GET | `/api/messages/{ilanId}/{kisiId}` | 🔑 taraflar | Konuşma (`?after=ID` ile sadece yeni mesajlar) |
-| POST | `/api/messages` | 🔑 (yeni konuşma 🎓) | Mesaj gönder `{listing_id, receiver_id?, body}` |
-| GET | `/api/offers` | 🔑 | Gelen ve gönderdiğim teklifler |
-| GET | `/api/listings/{id}/offers` | 🔑 | İlanın teklifleri (sahibi hepsini, diğerleri kendininkini görür) |
-| POST | `/api/offers` | 🎓 | Teklif ver `{listing_id, offered_listing_id?, offered_amount?, note?}` |
-| PUT | `/api/offers/{id}/accept\|reject\|cancel\|complete\|withdraw` | 🔑 ilgili taraf | Teklif durumunu değiştir |
-| GET | `/api/notifications` | 🔑 | Bildirimler |
-| GET | `/api/notifications/counts` | 🔑 | Menü sayaçları |
-| PUT | `/api/notifications/{id}/read`, `/read-all` | 🔑 | Okundu yap |
-| POST | `/api/reviews` | 🔑 takas tarafı | Değerlendirme `{trade_offer_id, rating, comment?}` (sadece tamamlanan takas) |
-| GET | `/api/users/{id}/reviews` | 🔓 | Kullanıcının puan ortalaması ve yorumları |
+| Masaüstü | Telefon |
+|---|---|
+| ![İstatistikler](docs/img/istatistikler.png) | ![Telefonda ilanlar](docs/img/mobil.png) |
 
-Güvenlik önlemlerinin özeti: [docs/guvenlik-notu.md](docs/guvenlik-notu.md)
+## Ortam değişkenleri
+Gizli bilgiler ve ortama göre değişen ayarlar **koda yazılmaz**; sunucunun ortam değişkenlerinden (Render → Environment) veya `backend/.env` dosyasından okunur. `.env` GitHub'a yüklenmez ve tarayıcıdan açılamaz. Hepsi isteğe bağlıdır; boş bırakılan özellik yedek yolla çalışır.
+
+| Değişken | Ne için | Boşsa |
+|---|---|---|
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` | Veritabanı | XAMPP: `root@127.0.0.1/kampus_takas`, şifresiz |
+| `APP_ENV` | `production` → hata ayrıntıları gizlenir | `development` |
+| `COOKIE_SECURE` | `true` → oturum çerezi sadece HTTPS'te | `false` |
+| `CLOUDINARY_URL` | Fotoğraf depolama | Fotoğraflar sunucu diskine |
+| `BREVO_API_KEY`, `MAIL_FROM` | E-posta bildirimi ve doğrulama kodu | E-posta gönderilmez |
+| `GEMINI_API_KEY` | Yapay zekâ önerisi | Kural tabanlı öneri |
+| `SITE_URL` | E-postadaki bağlantılar | Render'ın kendi adresi |
+
+Tam liste ve öncelik sırası: [docs/dagitim.md#2-ortam-değişkenleri](docs/dagitim.md#2-ortam-değişkenleri)
+
+## Testler
+```bash
+php backend/tests/calistir.php            # 12 test dosyası, ~420 kontrol, kural kapsamı
+php backend/tests/calistir.php --rapor    # + docs/test-sonuc-raporu.md yazar
+php backend/tests/sinir_test.php          # tek bir dosya
+```
+Uçtan uca test (`e2e_test`) Apache açıkken siteye gerçek istek atar; kapalıysa "atlandı" der. Gerçek dış servislerle deneme: `--canli` (`.env` gerekir). Son rapor: [docs/test-sonuc-raporu.md](docs/test-sonuc-raporu.md) · Bulunan ve düzeltilen hatalar: [docs/hata-listesi.md](docs/hata-listesi.md)
+
+## Canlıya alma
+Site Docker ile Render'da yayında; `main` dalına her push otomatik yayınlanır.
+1. render.com → **New → Web Service** → bu depo → Language **Docker** → Plan **Free** (ya da **New → Blueprint**, `render.yaml`).
+2. **Environment** → istersen API anahtarları.
+3. Logs'ta `Kampüs Takas yayında` ve dağıtım kontrolü sonucu görünür.
+
+Ücretsiz planda 15 dakika kullanılmazsa servis uyur (ilk açılış ~1 dk) ve veritabanı her açılışta örnek veriyle yeniden kurulur. Ayrıntı, dağıtım seçenekleri ve kontrol listesi: [docs/dagitim.md](docs/dagitim.md)
+
+## Proje yapısı
+```
+backend/
+  public/        tek dışa açık klasör: index.php (API giriş noktası), uploads/
+  src/           Core/ · Controllers/ (sunum) · Services/ (iş kuralları) · Repositories/ (SQL)
+  database/      migrations/ (001–017), seeds/, migrate.php
+  scripts/       kontrol.php (dağıtım öncesi kontrol), haftalik_ozet.php (zamanlanmış görev)
+  tests/         birim, entegrasyon ve uçtan uca testler + calistir.php
+  .env.example   ortam değişkenlerinin adları
+frontend/        index.html, pages/ (11 sayfa), js/, css/
+docker/          canlı sunucu açılış betiği ve ayarları
+docs/            teknik dokümantasyon ve haftalık raporlar
+```
+
+## Dokümantasyon
+| Belge | İçerik |
+|---|---|
+| [Mimari](docs/mimari.md) | Katmanlar, bir isteğin yolculuğu, klasörler, güvenlik katmanları, ortamlar |
+| [Modüller](docs/moduller.md) | Her modülün görevi, dosyaları, kuralları ve testleri |
+| [API](docs/api.md) | Bütün uçlar, istek/cevap biçimi, hata kodları, curl örnekleri |
+| [Kurulum ve dağıtım](docs/dagitim.md) | Ortam değişkenleri, yeni bilgisayara kurulum, Render, kontrol listesi, sorunlar |
+| [Veri modeli (ER)](docs/er-diyagrami.md) | Tablolar ve ilişkiler |
+| [Güvenlik notu](docs/guvenlik-notu.md) | Parola, oturum, yetki, XSS/SQL enjeksiyonu önlemleri |
+| [Test raporu](docs/test-sonuc-raporu.md) · [Hata listesi](docs/hata-listesi.md) | Test sonuçları, kural kapsamı, düzeltilen hatalar |
+| [Demo senaryosu](docs/demo-senaryosu.md) | Sunumda gösterilecek akış |
+
+## Sorun giderme
+| Belirti | Çözüm |
+|---|---|
+| Ana sayfada "Veritabanına bağlanılamadı" | XAMPP'te MySQL'i başlat. Şifre varsa `backend/.env` → `DB_PASS=şifre` |
+| `migrate.php` "Access denied" | Aynı: kullanıcı/şifre `.env` ile verilir |
+| API adresleri 404 | Klasör adı `kampus-takas-web-` mi? Apache'de `mod_rewrite` açık mı? → `kontrol.php` |
+| Fotoğraf yüklenmiyor | `php.ini`'de `extension=gd` ve `fileinfo` açık mı? → `kontrol.php` bölüm 1 |
+| Öneri hep "kural tabanlı" | `GEMINI_API_KEY` yok veya geçersiz → Yönetim → Harici servisler |
+| Canlı site ilk açılışta geç geliyor | Ücretsiz plan uyumuş; ~1 dakika bekle |
 
 ## Öğrencinin Kendi Geliştirdiği Bölümler
 
@@ -174,8 +152,9 @@ Güvenlik önlemlerinin özeti: [docs/guvenlik-notu.md](docs/guvenlik-notu.md)
 | 11 | V8: Öğrenci doğrulaması 365 gün geçerli; süresi dolan hesap otomatik doğrulanmamış olur, 30 gün kala uyarı | `StudentVerificationService::applyExpiry()`, `status()` |
 | 12 | Metrik/hesap mantığı ve görselleştirme — I8: en çok takas edilen kategori (işlem sayısı → ilgi oranı → medyan süre, en az 3 işlem); SVG grafikler ve haftalık özet bildirimi | `StatsService::topCategory()`, `buckets()`, `rate()`, `median()`, `frontend/js/grafik.js` |
 | 13 | Kendi testlerim (sınır ve hata senaryoları: T8 tam sınırı, arama özel karakterleri, liste girdisi, ondalık puan, parola bayt sınırı) ve B2 hatasının adım adım ayıklanması | `backend/tests/sinir_test.php`, `Request::assertScalars()`, `docs/hata-listesi.md` |
+| 14 | Mimari ve modül açıklamaları (kendi anlatımımla) ve kurulum adımlarının temiz ortamda (ayrı klasör + ayrı veritabanı) doğrulanması | `docs/mimari.md`, `docs/moduller.md`, `docs/dagitim.md`, `backend/scripts/kontrol.php` |
 
-Ayrıntılar her haftanın raporunda (`docs/hafta-0N.md`), test: `php backend/tests/ogrenci_test.php` (H4–H7), `php backend/tests/api_integration_test.php` (H9), `php backend/tests/ai_test.php` (H10) ve `php backend/tests/sinir_test.php` (H13). Haftalık ilerleme raporları ve AI kullanım günlükleri: `docs/raporlar/`.
+Ayrıntılar her haftanın raporunda (`docs/hafta-0N.md`), test: `php backend/tests/ogrenci_test.php` (H4–H7), `php backend/tests/api_integration_test.php` (H9), `php backend/tests/ai_test.php` (H10) `php backend/tests/sinir_test.php` (H13) ve `php backend/scripts/kontrol.php` (H14). Haftalık ilerleme raporları ve AI kullanım günlükleri: `docs/raporlar/`.
 
 ## Haftalık İlerleme
 
@@ -196,3 +175,7 @@ Her haftanın commit mesajı **"Hafta N [backend] / [frontend] / [docs]"** ile b
 | 11 | İleri Modül: Öğrenci Doğrulama Modülü | [hafta-11.md](docs/hafta-11.md) | `StudentVerificationService` (okul e-postasına 6 haneli kod, V1–V8), migration 016 (`student_verifications`, `users.school_email` UNIQUE, geçerlilik süresi), `Auth::requireVerified()` erişim kısıtı, `/api/verification` uçları, 65 testlik `dogrulama_test.php` | Hesabım'da doğrulama kartı (kod gönder/doğrula, geri sayım, kalan deneme), İlan Ver ve ilan sayfasında "doğrulama gerekli" kutusu, yönetim panelinde doğrulama özeti ve yöntem/geçerlilik bilgisi |
 | 12 | Raporlama/Bildirim: İlan/İşlem İstatistikleri | [hafta-12.md](docs/hafta-12.md) | `StatsRepository` (GROUP BY toplulaştırma sorguları), `StatsService` (I1–I8: işlem tanımı, boş günleri 0 ile doldurma, medyan, az veri, en çok takas edilen kategori), CSV dışa aktarma, haftalık özet bildirimi + `scripts/haftalik_ozet.php` zamanlanmış görev, migration 017 (`completed_at`, `stat_reports`), 67 testlik `istatistik_test.php` | İstatistik panosu (`istatistikler.html`): KPI kutuları, kendi yazdığımız SVG grafikler (çizgi, çubuk, sütun, huni), tablo görünümü, filtreler, CSV ve yazdır/PDF, benim istatistiklerim, yönetici haftalık özet butonu |
 | 13 | Test ve Hata Ayıklama | [hafta-13.md](docs/hafta-13.md) · [test raporu](docs/test-sonuc-raporu.md) · [hata listesi](docs/hata-listesi.md) | 75 kontrollük `sinir_test.php`, 30 kontrollük uçtan uca `e2e_test.php`, test çalıştırıcı `calistir.php` (katman, kural kapsamı %97, otomatik rapor), 5 hatanın düzeltilmesi: B1 arama `%`/`_`, B2 liste girdisi → "Array", B3 ondalık puan, B4 T8 mesajı, B5 boşluklu arama | — (arama düzeltmeleri sunucu tarafında; sayfalar değişmedi) |
+| 14 | Dokümantasyon, Arayüz İyileştirme ve Dağıtım Hazırlığı | [hafta-14.md](docs/hafta-14.md) · [mimari](docs/mimari.md) · [modüller](docs/moduller.md) · [API](docs/api.md) · [dağıtım](docs/dagitim.md) | Ayarlar tek yerden ve ortam değişkenleriyle (`Core/Config.php`: `DB_*`, `APP_ENV`, `COOKIE_SECURE`), dağıtım öncesi kontrol betiği `scripts/kontrol.php` (eklentiler, migration, izinler, gizli anahtar taraması, canlıda debug/çerez/root kontrolü), Docker açılışında otomatik kontrol, 22 kontrollük `config_test.php` | Erişilebilirlik: içeriğe atla bağlantısı, klavye odak çerçevesi, menüde bulunulan sayfa, etiketli filtreler, ekran okuyucuya durum mesajları, hatalı alana odak, WCAG AA renk kontrastı, hareket azaltma; telefonda sıkışan ilan filtreleri düzeltildi; boş sonuçta "Filtreleri temizle"; 404 sayfası; README baştan yazıldı |
+
+---
+Bingöl Üniversitesi · Bilgisayar Teknolojileri Bölümü · Bilgisayar Programcılığı · Bilgisayar Uygulamaları I — Pelin KABADAYI (251161033). Örnek verideki bütün kişi ve ilanlar uydurmadır.
