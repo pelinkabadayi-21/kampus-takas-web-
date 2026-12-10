@@ -61,6 +61,9 @@ $verificationService = fn() => new StudentVerificationService(new VerificationRe
     ['student_email_domains' => $config['auth']['student_email_domains'] ?? [], 'debug' => !empty($config['app']['debug'])]);
 $verificationController = fn() => new VerificationController($verificationService(), new VerificationRepository($db()));
 
+// Hafta 12: İlan/işlem istatistikleri. Haftalık özet yöneticilere bildirim (+ e-posta servisi açıksa e-posta) olarak gider.
+$statsController = fn() => new StatsController(new StatsService(new StatsRepository($db()), new NotificationRepository($db()), $integrations->mailer()));
+
 // Her istekte: oturum anahtarı varsa kullanıcıyı bul (sadece gerektiğinde)
 Auth::setResolver(function () use ($authService, $config) {
     $token = Auth::token($config['auth']['cookie_name']);
@@ -121,6 +124,10 @@ $router->put('/api/me/preferences', fn() => $authController()->preferences());  
 $router->get('/api/verification',          fn() => $verificationController()->status());
 $router->post('/api/verification/request', fn() => $verificationController()->request());
 // Doğrulanınca site içi bildirim yazılsın diye dinleyiciler kaydedilir
+// --- İstatistikler (Hafta 12) ---
+$router->get('/api/stats',        fn() => $statsController()->overview());
+$router->get('/api/stats/me',     fn() => $statsController()->mine());
+$router->get('/api/stats/export', fn() => $statsController()->export());
 $router->post('/api/verification/confirm', function () use ($registerListeners, $verificationController) { $registerListeners(); $verificationController()->confirm(); });
 
 // --- Kategoriler ---
@@ -175,6 +182,8 @@ $router->put('/api/admin/users/{id}/verify',  fn(int $id) => $adminController()-
 $router->get('/api/admin/stats',              fn()        => $adminController()->stats());   // öğrenci bölümü (H5)
 $router->get('/api/admin/integrations',       fn()        => $adminController()->integrations());     // Hafta 9
 $router->post('/api/admin/integrations/test', fn()        => $adminController()->testIntegration());  // Hafta 9
+$router->post('/api/admin/stats/weekly-summary', fn() => $statsController()->weeklySummary());   // Hafta 12
+$router->get('/api/admin/stats/reports',         fn() => $statsController()->reports());         // Hafta 12
 $router->get('/api/admin/verifications',      fn()        => $verificationController()->adminSummary()); // Hafta 11
 $router->get('/api/admin/ai-log',             fn()        => $aiController()->adminLog());            // Hafta 10
 

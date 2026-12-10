@@ -92,6 +92,12 @@ class TradeOfferRepository extends BaseRepository
         return $this->execute('UPDATE trade_offers SET status = ?, responded_at = ? WHERE id = ?', [$status, $respondedAt, $id]);
     }
 
+    /** Hafta 12: İşlemin tamamlandığı zamanı yazar (istatistiklerde "bu hafta kaç takas tamamlandı" için) */
+    public function markCompleted(int $id, string $at): int
+    {
+        return $this->execute('UPDATE trade_offers SET completed_at = ? WHERE id = ?', [$at, $id]);
+    }
+
     /** Geriye uyumluluk (Hafta 4 testi): kabul edilen dışındaki bekleyen teklifleri reddet. */
     public function rejectOthers(int $listingId, int $exceptOfferId): int
     {

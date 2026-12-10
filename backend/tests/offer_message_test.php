@@ -58,6 +58,7 @@ try {
     $check('R1: Tamamlanmamış takas değerlendirilemez', $throws(fn() => $rs->create($o1, $A['id'], 5, 'erken')));
     $ts->complete($o1, $B);
     $check('Tamamla: iki ilan "tamamlandi"', $lr->findById($hedef['id'])['status'] === 'tamamlandi' && $lr->findById($bKit['id'])['status'] === 'tamamlandi');
+    $check('Hafta 12: tamamlanma zamanı kaydedildi (completed_at)', !empty($pdo->query("SELECT completed_at FROM trade_offers WHERE id = $o1")->fetchColumn()));
     $check('Tamamlanan takas değerlendirilebilir', $rs->create($o1, $A['id'], 5, 'Sorunsuz') > 0);
     $check('R2: Takasın tarafı olmayan değerlendiremez (403)', $throws(fn() => $rs->create($o1, $C['id'], 5, 'x'), 403));
     $check('R4: Aynı takas ikinci kez değerlendirilemez', $throws(fn() => $rs->create($o1, $A['id'], 4, 'tekrar')));

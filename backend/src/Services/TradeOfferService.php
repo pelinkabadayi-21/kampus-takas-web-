@@ -189,6 +189,8 @@ class TradeOfferService
         if ($o['status'] !== 'kabul' || $o['listing_status'] !== 'rezerve') throw new ValidationException('Sadece kabul edilmiş ve devam eden takas tamamlanabilir');
 
         $this->offers->transaction(function () use ($o) {
+            // Hafta 12: tamamlanma zamanı kaydedilir (istatistikler bu tarihe göre sayar)
+            $this->offers->markCompleted((int) $o['id'], $this->now());
             // İki ilanı da "tamamlandı" yap (toplu işlem içinde, ikisi birlikte)
             $this->listings->setStatus((int) $o['listing_id'], 'tamamlandi');
             if ($o['offered_listing_id']) $this->listings->setStatus((int) $o['offered_listing_id'], 'tamamlandi');

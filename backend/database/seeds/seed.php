@@ -23,7 +23,7 @@ $pick = fn(array $a) => $a[mt_rand(0, count($a) - 1)];
 
 // Önceki örnek veriyi temizle (tablolar korunur)
 $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
-foreach (['student_verifications', 'ai_suggestions', 'external_api_logs', 'auth_tokens', 'notifications', 'reviews', 'trade_offers', 'messages', 'favorites', 'listing_images', 'listings', 'categories', 'users'] as $t) {
+foreach (['stat_reports', 'student_verifications', 'ai_suggestions', 'external_api_logs', 'auth_tokens', 'notifications', 'reviews', 'trade_offers', 'messages', 'favorites', 'listing_images', 'listings', 'categories', 'users'] as $t) {
     $pdo->exec("DELETE FROM $t");
     $pdo->exec("ALTER TABLE $t AUTO_INCREMENT = 1");
 }
@@ -152,6 +152,64 @@ foreach (array_slice($listingIds, 3, 10) as $l) {
         $reviewCount += 2;
     }
 }
+
+// ---------- Hafta 12: Geçmiş veri (istatistik grafikleri boş görünmesin) ----------
+// 1) Yukarıdaki ilan ve teklifler hep "şimdi" tarihliydi; son 12 haftaya dağıtılır.
+// 2) Son 12 haftada tamamlanmış ek işlemler ve reddedilmiş teklifler eklenir. Bu ilanlar "tamamlandi" veya
+//    "kaldirildi" durumunda olduğu için katalogda görünmez, sadece istatistiklere girer.
+$now = time(); $DAY = 86400;
+$fmt = fn(int $t) => date('Y-m-d H:i:s', min($t, $now));
+$setListing = $pdo->prepare('UPDATE listings SET created_at = ? WHERE id = ?');
+$setOffer   = $pdo->prepare('UPDATE trade_offers SET created_at = ?, responded_at = ?, completed_at = ? WHERE id = ?');
+$listedAt = [];
+foreach ($listingIds as $l) {
+    $listedAt[$l] = $now - mt_rand(1, 84 * 24) * 3600;              // son 84 gün içinde rastgele bir saat
+    $setListing->execute([$fmt($listedAt[$l]), $l]);
+}
+foreach ($pdo->query('SELECT t.id, t.listing_id, t.status, l.status AS lst FROM trade_offers t JOIN listings l ON l.id = t.listing_id')->fetchAll() as $o) {
+    $created = min($now - 3600, $listedAt[$o['listing_id']] + mt_rand(2, 96) * 3600);
+    $responded = $o['status'] === 'kabul' ? min($now - 1800, $created + mt_rand(1, 48) * 3600) : null;
+    $completed = $responded && $o['lst'] === 'tamamlandi' ? min($now - 600, $responded + mt_rand(4, 96) * 3600) : null;
+    $setOffer->execute([$fmt($created), $responded ? $fmt($responded) : null, $completed ? $fmt($completed) : null, $o['id']]);
+}
+// Kategoriler farklı sıklıkta: ders kitabı en çok takas edilen olsun (gerçek kampüs pazarına benzer)
+$weights = ['ders-kitabi' => 6, 'elektronik' => 4, 'yurt-ev' => 3, 'roman-kitap' => 2, 'kirtasiye' => 2, 'giyim' => 1, 'spor-hobi' => 1, 'diger' => 1];
+$bag = []; foreach ($weights as $slug => $w) for ($i = 0; $i < $w; $i++) $bag[] = $slug;
+$histDone = 0; $histRejected = 0;
+for ($i = 0; $i < 46; $i++) {
+    $slug = $pick($bag);
+    [$title, $base] = $pick($items[$slug]);
+    $type  = $pick(['satis', 'satis', 'satis', 'takas', 'bagis']);
+    $owner = $pick($userIds);
+    $buyer = $pick(array_values(array_diff($userIds, [$owner])));
+    $t0 = $now - mt_rand(7 * 24, 84 * 24) * 3600;                     // en az 7 gün önce açılmış
+    $id = $lists->create(['user_id' => $owner, 'category_id' => $catIds[$slug], 'title' => $title,
+        'description' => $pick($descs), 'item_condition' => $pick($conds), 'listing_type' => $type,
+        'price' => $type === 'satis' ? round($base * mt_rand(60, 105) / 100 / 5) * 5 : null, 'meeting_point' => $pick($places)]);
+    $setListing->execute([$fmt($t0), $id]);
+    $oid = $offs->create(['listing_id' => $id, 'offerer_id' => $buyer, 'offered_amount' => $type === 'satis' ? round($base * 0.8 / 5) * 5 : null,
+        'note' => 'Uygunsa alırım.']);
+    $tOffer = $t0 + mt_rand(2, 48) * 3600;
+    if ($i % 10 === 7) {                                             // birkaçı kabul edildi ama henüz tamamlanmadı (rezerve)
+        $offs->setStatus($oid, 'kabul');
+        $lists->setStatus($id, 'rezerve');
+        $setOffer->execute([$fmt($tOffer), $fmt($tOffer + mt_rand(1, 24) * 3600), null, $oid]);
+    } elseif ($i % 6 === 5) {                                        // her 6 ilandan 1'inde teklif reddedildi, ilan kaldırıldı
+        $offs->setStatus($oid, 'red');
+        $lists->setStatus($id, 'kaldirildi');
+        $setOffer->execute([$fmt($tOffer), $fmt($tOffer + mt_rand(1, 24) * 3600), null, $oid]);
+        $histRejected++;
+    } else {                                                         // diğerleri kabul edildi ve tamamlandı
+        $offs->setStatus($oid, 'kabul');
+        $lists->setStatus($id, 'tamamlandi');
+        $tAcc = $tOffer + mt_rand(1, 24) * 3600;
+        // Tamamlanma: kabulden 6 saat – 21 gün sonra, ama bugünden önce (gelecekte tamamlanmış işlem olmaz)
+        $maxH = max(6, min(21 * 24, intdiv($now - $tAcc, 3600) - 1));
+        $setOffer->execute([$fmt($tOffer), $fmt($tAcc), $fmt($tAcc + mt_rand(6, $maxH) * 3600), $oid]);
+        $histDone++;
+    }
+}
+echo "Hafta 12 geçmiş verisi: $histDone tamamlanmış işlem, $histRejected reddedilmiş teklif (son 12 hafta).\n";
 
 $notes->create($userIds[0], 'sistem', 'Kampüs Takas\'a hoş geldiniz! Öğrenci doğrulamanızı tamamlayın.');
 

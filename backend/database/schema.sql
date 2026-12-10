@@ -314,6 +314,27 @@ CREATE INDEX idx_verif_user_time  ON student_verifications (user_id, created_at)
 -- Aynı okul e-postasına saatte kaç kod gitti sayacı (V4) için
 CREATE INDEX idx_verif_email_time ON student_verifications (school_email, created_at);
 
+-- 017: İlan/İşlem İstatistikleri (Hafta 12)
+ALTER TABLE trade_offers ADD COLUMN completed_at DATETIME NULL;
+
+-- Toplulaştırma sorguları tarih aralığına göre filtrelediği için indeksler
+CREATE INDEX idx_offers_status_completed ON trade_offers (status, completed_at);
+CREATE INDEX idx_offers_created          ON trade_offers (created_at);
+CREATE INDEX idx_listings_created        ON listings (created_at);
+
+-- 2) Haftalık özet raporları (zamanlanmış bildirim).
+-- Aynı hafta için ikinci kez özet gönderilmesin diye (kind, period_start) UNIQUE.
+CREATE TABLE IF NOT EXISTS stat_reports (
+  id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  kind         VARCHAR(20)  NOT NULL DEFAULT 'haftalik',
+  period_start DATE         NOT NULL,             -- raporlanan haftanın pazartesisi
+  period_end   DATE         NOT NULL,             -- raporlanan haftanın pazarı
+  summary      TEXT         NOT NULL,             -- özetin metni ve sayıları (JSON)
+  recipients   INT UNSIGNED NOT NULL DEFAULT 0,   -- bildirim giden yönetici sayısı
+  created_at   DATETIME     NOT NULL,
+  CONSTRAINT uq_stat_report_period UNIQUE (kind, period_start)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
+
 -- Başlangıç kategorileri (seed.php de aynılarını ekler)
 INSERT INTO categories (name, slug) VALUES
   ('Ders Kitabı','ders-kitabi'), ('Roman & Kitap','roman-kitap'), ('Elektronik','elektronik'),
