@@ -22,6 +22,7 @@ Kampüs içi ikinci el kitap ve eşya **ilan, takas ve mesajlaşma** platformu.
 | Harici API: Cloudinary görsel depolama + Brevo e-posta bildirimi (hata, zaman aşımı, hız sınırı yönetimi) | ✅ Hafta 9 |
 | Yapay zekâ: kategori ve fiyat önerisi (Gemini, çıktı doğrulama, kural tabanlı yedek, AI kullanım günlüğü) | ✅ Hafta 10 |
 | Öğrenci doğrulama (okul e-postasına kod, erişim kısıtı, kötüye kullanım önleme, yıllık yenileme) | ✅ Hafta 11 |
+| İlan/işlem istatistikleri (grafikler, CSV dışa aktarma, haftalık özet bildirimi) | ✅ Hafta 12 |
 | Bağış modu · Konum bazlı buluşma | 🟡 Bağış ilanı ve önerilen buluşma noktaları (Hafta 6) |
 
 ## Teknolojiler
@@ -84,6 +85,7 @@ Alternatif: **+ New → Blueprint** → bu depoyu seç (`render.yaml` ayarları 
    php backend/tests/api_integration_test.php   # Hafta 9 (sahte servis cevaplarıyla)
    php backend/tests/ai_test.php                # Hafta 10 (sahte yapay zekâ cevaplarıyla)
    php backend/tests/dogrulama_test.php         # Hafta 11 (sahte e-posta ve saatle)
+   php backend/tests/istatistik_test.php        # Hafta 12 (elle hesaplanmış küçük veriyle)
    php backend/tests/api_canli_test.php         # Hafta 9 (gerçek servislerle; .env gerekir)
    ```
    (Alternatif: phpMyAdmin → İçe aktar → `backend/database/schema.sql`. Bu yolla sadece tablolar ve kategoriler gelir.)
@@ -116,6 +118,11 @@ Ana sayfada **"API çalışıyor"** ve **"Veritabanı bağlı"** yazıyorsa kuru
 | POST | `/api/verification/request` | 🔑 | Okul e-postasına 6 haneli kod gönder `{school_email}` (Hafta 11) |
 | POST | `/api/verification/confirm` | 🔑 | Kodu doğrula `{code}` (Hafta 11) |
 | GET | `/api/admin/verifications` | 🛡️ | Son 7 günün doğrulama özeti (Hafta 11) |
+| GET | `/api/stats` | 🔑 | İlan/işlem istatistikleri `?range=7/30/90/365` veya `?from=&to=`, `&category=` (Hafta 12) |
+| GET | `/api/stats/me` | 🔑 | Kendi istatistiklerim (Hafta 12) |
+| GET | `/api/stats/export` | 🔑 | CSV indir `?dataset=ozet/seri/kategori/tur` + aynı filtreler (Hafta 12) |
+| POST | `/api/admin/stats/weekly-summary` | 🛡️ | Geçen haftanın özetini yöneticilere bildir `{week_start?, force?}` (Hafta 12) |
+| GET | `/api/admin/stats/reports` | 🛡️ | Gönderilen haftalık özetler (Hafta 12) |
 | PUT | `/api/me/preferences` | 🔑 | E-posta bildirimi aç/kapat `{email_notifications}` (Hafta 9) |
 | GET | `/api/categories` | 🔓 | Kategori listesi (aktif ilan sayısıyla) |
 | GET | `/api/listings` | 🔓 | İlan listesi (sadece yayındakiler). Filtreler: `q`, `category_id`, `listing_type`, `item_condition`, `min_price`, `max_price`, `sort` (yeni/ucuz/pahali), `limit`, `offset` |
@@ -161,6 +168,7 @@ Güvenlik önlemlerinin özeti: [docs/guvenlik-notu.md](docs/guvenlik-notu.md)
 | 10 | İstem tasarımı ve çıktı işleme; AI çıktısını doğrulama — D5: önerilen fiyat kategori medyanının ¼'ü ile 4 katı arasında | `AiSuggestionService::buildPrompt()`, `parse()`, `validate()` |
 | 9 | API çağrısını kendim yazıp test etmek, anahtarı ortam değişkeninde saklamak, E5: kullanıcıya saatte en fazla 5 e-posta | `BrevoMailer::send()`, `backend/.env`, `EmailListeners::notify()`, `tests/api_canli_test.php` |
 | 11 | V8: Öğrenci doğrulaması 365 gün geçerli; süresi dolan hesap otomatik doğrulanmamış olur, 30 gün kala uyarı | `StudentVerificationService::applyExpiry()`, `status()` |
+| 12 | Metrik/hesap mantığı ve görselleştirme — I8: en çok takas edilen kategori (işlem sayısı → ilgi oranı → medyan süre, en az 3 işlem); SVG grafikler ve haftalık özet bildirimi | `StatsService::topCategory()`, `buckets()`, `rate()`, `median()`, `frontend/js/grafik.js` |
 
 Ayrıntılar her haftanın raporunda (`docs/hafta-0N.md`), test: `php backend/tests/ogrenci_test.php` (H4–H7), `php backend/tests/api_integration_test.php` (H9) ve `php backend/tests/ai_test.php` (H10). Haftalık ilerleme raporları ve AI kullanım günlükleri: `docs/raporlar/`.
 
@@ -181,3 +189,4 @@ Her haftanın commit mesajı **"Hafta N [backend] / [frontend] / [docs]"** ile b
 | 9 | Harici API Entegrasyonu: Görsel/Bildirim | [hafta-09.md](docs/hafta-09.md) | `HttpClient` (zaman aşımı, yeniden deneme, 429/Retry-After, günlük), Cloudinary imzalı yükleme/silme + diske yedekleme, Brevo e-posta kancası (E1–E5), ortam değişkenleri (`.env`), migration 014, API günlüğü, yönetici uçları, 42 testlik entegrasyon testi | Cloudinary adresleri + boyuta göre küçültülmüş fotoğraf, Hesabım'da e-posta tercihi, yönetim panelinde harici servisler kartı ve test butonları, ana sayfada servis durumu |
 | 10 | Yapay Zekâ Bileşeni: Kategori ve Fiyat Önerisi | [hafta-10.md](docs/hafta-10.md) | `AiSuggestionService` (girdi hazırlama, maskeleme, site verisi, sürümlü istem, JSON şeması, D1–D8 doğrulama, kural tabanlı yedek), `GeminiProvider`, migration 015 `ai_suggestions` günlüğü, `POST /api/ai/suggest`, `GET /api/admin/ai-log`, önerilen fiyatı sunucunun yazması (K7), 56 testlik `ai_test.php` | İlan Ver'de "✨ Öneri al" kutusu (kaynak, gerekçe, güven, site verisi, uyarılar, uygula butonları), yönetim panelinde yapay zekâ günlüğü kartı |
 | 11 | İleri Modül: Öğrenci Doğrulama Modülü | [hafta-11.md](docs/hafta-11.md) | `StudentVerificationService` (okul e-postasına 6 haneli kod, V1–V8), migration 016 (`student_verifications`, `users.school_email` UNIQUE, geçerlilik süresi), `Auth::requireVerified()` erişim kısıtı, `/api/verification` uçları, 65 testlik `dogrulama_test.php` | Hesabım'da doğrulama kartı (kod gönder/doğrula, geri sayım, kalan deneme), İlan Ver ve ilan sayfasında "doğrulama gerekli" kutusu, yönetim panelinde doğrulama özeti ve yöntem/geçerlilik bilgisi |
+| 12 | Raporlama/Bildirim: İlan/İşlem İstatistikleri | [hafta-12.md](docs/hafta-12.md) | `StatsRepository` (GROUP BY toplulaştırma sorguları), `StatsService` (I1–I8: işlem tanımı, boş günleri 0 ile doldurma, medyan, az veri, en çok takas edilen kategori), CSV dışa aktarma, haftalık özet bildirimi + `scripts/haftalik_ozet.php` zamanlanmış görev, migration 017 (`completed_at`, `stat_reports`), 67 testlik `istatistik_test.php` | İstatistik panosu (`istatistikler.html`): KPI kutuları, kendi yazdığımız SVG grafikler (çizgi, çubuk, sütun, huni), tablo görünümü, filtreler, CSV ve yazdır/PDF, benim istatistiklerim, yönetici haftalık özet butonu |

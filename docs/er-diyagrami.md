@@ -87,6 +87,16 @@ erDiagram
         int offered_listing_id FK
         decimal offered_amount
         enum status
+        datetime responded_at
+        datetime completed_at "H12, işlemin tamamlandığı an"
+    }
+    STAT_REPORTS {
+        int id PK
+        varchar kind "haftalik"
+        date period_start "UNIQUE (kind, period_start)"
+        date period_end
+        text summary "JSON"
+        int recipients
     }
     REVIEWS {
         int id PK
