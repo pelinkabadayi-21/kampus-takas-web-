@@ -51,6 +51,7 @@ async function renderNav() {
     links.push([`${PAGES}ilan-ver.html`, '＋ İlan Ver']);
     links.push([`${PAGES}mesajlar.html`, '💬 Mesajlar', 'messages']);
     links.push([`${PAGES}teklifler.html`, '🔄 Teklifler', 'pending_offers']);
+    links.push([`${PAGES}istatistikler.html`, '📊', null, 'İstatistikler']);   // Hafta 12
     links.push([`${PAGES}bildirimler.html`, '🔔', 'notifications', 'Bildirimler']);
     links.push([`${PAGES}hesabim.html`, '👤 ' + u.full_name.split(' ')[0]]);
     // Yönetim bağlantısı sadece yöneticiye görünür

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<!-- Hafta 12: İlan/İşlem istatistikleri panosu (giriş gerekli). Grafikler js/grafik.js ile SVG olarak çizilir. -->
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>İstatistikler – Kampüs Takas</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <a href="../index.html" class="logo">📚 Kampüs Takas</a>
+    <nav id="main-nav"><a href="../index.html">Ana Sayfa</a><a href="ilanlar.html">İlanlar</a></nav>
+  </header>
+
+  <main class="container stats-page">
+    <div class="stats-head">
+      <h1 class="page-title">📊 İlan ve İşlem İstatistikleri</h1>
+      <button class="btn btn-outline btn-sm no-print" id="print-btn" type="button">🖨️ Yazdır / PDF</button>
+    </div>
+
+    <div class="tabs no-print" role="tablist">
+      <button class="tab active" data-tab="site" role="tab">🌐 Site geneli</button>
+      <button class="tab" data-tab="benim" role="tab">👤 Benim istatistiklerim</button>
+    </div>
+
+    <!-- SİTE GENELİ -->
+    <section id="tab-site" class="card">
+      <form id="filters" class="stats-filters no-print">
+        <div class="range-buttons" role="group" aria-label="Hazır tarih aralığı">
+          <button type="button" data-range="7">7 gün</button>
+          <button type="button" data-range="30">30 gün</button>
+          <button type="button" data-range="90">90 gün</button>
+          <button type="button" data-range="365">1 yıl</button>
+        </div>
+        <label>Başlangıç <input type="date" name="from"></label>
+        <label>Bitiş <input type="date" name="to"></label>
+        <label>Kategori <select name="category"><option value="">Tümü</option></select></label>
+        <button class="btn btn-sm" type="submit">Uygula</button>
+      </form>
+      <p id="range-info" class="muted"></p>
+      <div id="stats-error"></div>
+
+      <div id="summary" class="summary-box" hidden></div>
+      <div id="kpis" class="kpi-grid"></div>
+
+      <h2 class="chart-title">Zaman içinde</h2>
+      <div id="legend-series"></div>
+      <figure><div id="chart-series" class="chart"></div><div id="table-series"></div></figure>
+
+      <div id="cat-section">
+        <h2 class="chart-title">Kategoriye göre tamamlanan işlem</h2>
+        <p id="top-category" class="top-box"></p>
+        <figure><div id="chart-categories" class="chart"></div></figure>
+        <div class="table-wrap"><table class="data-table" id="table-categories"></table></div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <h2 class="chart-title">İlan türüne göre</h2>
+          <div id="legend-types"></div>
+          <figure><div id="chart-types" class="chart"></div><div id="table-types"></div></figure>
+        </div>
+        <div>
+          <h2 class="chart-title">Teklif hunisi</h2>
+          <p class="muted small">Seçilen aralıkta verilen teklifler bugün hangi aşamada?</p>
+          <figure><div id="chart-funnel" class="chart"></div></figure>
+          <p id="funnel-other" class="muted small"></p>
+        </div>
+      </div>
+
+      <div id="quality" class="quality-box"></div>
+
+      <div class="export no-print">
+        <b>⬇️ Dışa aktar (CSV, Excel'de açılır):</b>
+        <a class="btn btn-outline btn-sm" data-dataset="ozet">Özet</a>
+        <a class="btn btn-outline btn-sm" data-dataset="seri">Zaman serisi</a>
+        <a class="btn btn-outline btn-sm" data-dataset="kategori">Kategoriler</a>
+        <a class="btn btn-outline btn-sm" data-dataset="tur">İlan türleri</a>
+      </div>
+    </section>
+
+    <!-- BENİM İSTATİSTİKLERİM -->
+    <section id="tab-benim" class="card" hidden>
+      <div id="mine-kpis" class="kpi-grid"></div>
+      <h2 class="chart-title">Son 12 haftada tamamladığım işlemler</h2>
+      <figure><div id="chart-mine" class="chart"></div><div id="table-mine"></div></figure>
+    </section>
+
+    <!-- YÖNETİCİ: haftalık özet bildirimi -->
+    <section id="weekly" class="card no-print" hidden>
+      <h2>📨 Haftalık özet bildirimi</h2>
+      <p class="muted">Geçen haftanın (pazartesi–pazar) özeti yöneticilere site içi bildirim ve e-posta olarak gider.
+        XAMPP'te Görev Zamanlayıcı ile her pazartesi otomatik çalıştırılabilir (<code>backend/scripts/haftalik_ozet.php</code>).
+        Aynı hafta için ikinci kez gönderilmez.</p>
+      <button class="btn btn-sm" id="weekly-btn" type="button">Geçen haftanın özetini gönder</button>
+      <p id="weekly-msg"></p>
+      <div id="weekly-list"></div>
+    </section>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/grafik.js"></script>
+  <script src="../js/istatistikler.js"></script>
+</body>
+</html>
