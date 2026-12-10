@@ -13,8 +13,7 @@ if (PHP_SAPI !== 'cli') { http_response_code(403); exit('Sadece komut satırınd
 
 require_once __DIR__ . '/../../src/bootstrap.php';
 if (!isset($pdo)) {
-    $root   = dirname(__DIR__, 2);
-    $config = file_exists("$root/config/config.php") ? require "$root/config/config.php" : require "$root/config/config.example.php";
+    $config = Config::load(dirname(__DIR__, 2));
     $pdo    = Database::connect($config['db']);
 }
 

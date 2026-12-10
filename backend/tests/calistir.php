@@ -28,6 +28,7 @@ $suites = [
     ['dogrulama_test',       'birim',       'Öğrenci doğrulama (Hafta 11)'],
     ['ai_test',              'birim',       'Yapay zekâ önerisi (Hafta 10)'],
     ['api_integration_test', 'birim',       'Harici API istemcisi, Cloudinary, Brevo (Hafta 9)'],
+    ['config_test',          'birim',       'Ayarlar ve ortam değişkenleri (Hafta 14)'],
     ['crud_test',            'entegrasyon', 'Veritabanı CRUD, CHECK, FK, CASCADE (Hafta 4)'],
     ['auth_test',            'entegrasyon', 'Kayıt, giriş, kilit, roller (Hafta 5)'],
     ['listing_test',         'entegrasyon', 'İlan kuralları ve fotoğraf (Hafta 6)'],
@@ -106,8 +107,7 @@ if ($opts['rapor']) {
     $env = 'PHP ' . PHP_VERSION . ' · ' . PHP_OS_FAMILY;
     try {
         require_once "$dir/../src/bootstrap.php";
-        $cfgFile = file_exists("$root/backend/config/config.php") ? "$root/backend/config/config.php" : "$root/backend/config/config.example.php";
-        $pdo = Database::connect((require $cfgFile)['db']);
+        $pdo = Database::connect(Config::load("$root/backend")['db']);
         $env .= ' · ' . $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) . ' ' . $pdo->getAttribute(PDO::ATTR_SERVER_VERSION);
     } catch (Throwable $e) { $env .= ' · veritabanı: ' . $e->getMessage(); }
 

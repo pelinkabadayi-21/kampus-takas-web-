@@ -136,7 +136,7 @@ try {
     // Temizlik: test kullanıcısını sil (ilanı, teklifi, mesajı, değerlendirmesi CASCADE ile silinir)
     try {
         $root = dirname(__DIR__);
-        $config = file_exists("$root/config/config.php") ? require "$root/config/config.php" : require "$root/config/config.example.php";
+        $config = Config::load($root);
         if ($uid) (new UserRepository(Database::connect($config['db'])))->delete($uid);
     } catch (Throwable $e) { echo "  (temizlik yapılamadı: {$e->getMessage()})\n"; }
     foreach ([$jarU, $jarD, $jarA] as $j) @unlink($j);

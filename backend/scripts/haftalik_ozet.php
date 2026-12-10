@@ -18,11 +18,8 @@
  */
 if (PHP_SAPI !== 'cli') exit('Sadece komut satırından çalışır.');
 require __DIR__ . '/../src/bootstrap.php';
-Env::load(__DIR__ . '/../.env');
 date_default_timezone_set('Europe/Istanbul');
-$configFile = file_exists(__DIR__ . '/../config/config.php') ? __DIR__ . '/../config/config.php' : __DIR__ . '/../config/config.example.php';
-$config = require $configFile;
-$config['integrations'] = ($config['integrations'] ?? []) + Integrations::defaults();
+$config = Config::load(dirname(__DIR__));
 
 $pdo = Database::connect($config['db']);
 $integrations = new Integrations($config['integrations'], fn() => $pdo);

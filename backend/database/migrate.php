@@ -13,7 +13,8 @@
 if (PHP_SAPI !== 'cli') { http_response_code(403); exit('Sadece komut satırından çalışır.'); }
 
 $root   = dirname(__DIR__);
-$config = file_exists("$root/config/config.php") ? require "$root/config/config.php" : require "$root/config/config.example.php";
+require_once "$root/src/bootstrap.php";
+$config = Config::load($root);     // Hafta 14: DB_NAME, DB_PASS… ortam değişkeniyle de verilebilir
 $db     = $config['db'];
 $args   = array_slice($argv, 1);
 

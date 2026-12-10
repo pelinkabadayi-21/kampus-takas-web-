@@ -8,7 +8,7 @@
 if (PHP_SAPI !== 'cli') exit('Sadece komut satırından çalışır.');
 require __DIR__ . '/../src/bootstrap.php';
 $root   = dirname(__DIR__);
-$config = file_exists("$root/config/config.php") ? require "$root/config/config.php" : require "$root/config/config.example.php";
+$config = Config::load($root);
 $pdo    = Database::connect($config['db']);
 
 $fail = 0;

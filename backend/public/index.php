@@ -8,20 +8,9 @@ declare(strict_types=1);
 // Tüm sınıfları otomatik yükleyen dosya
 require __DIR__ . '/../src/bootstrap.php';
 
-// Hafta 9: API anahtarları ortam değişkenlerinden okunur. XAMPP'te backend/.env dosyası da kullanılabilir
-// (GitHub'a yüklenmez, tarayıcıdan açılamaz). Sunucuda tanımlı değişken her zaman önceliklidir.
-Env::load(__DIR__ . '/../.env');
-
-// Ayar dosyasını yükle; config.php yoksa örnek ayarları kullan
-$configFile = __DIR__ . '/../config/config.php';
-if (!file_exists($configFile)) $configFile = __DIR__ . '/../config/config.example.php';
-$config = require $configFile;
-$config['auth'] = ($config['auth'] ?? []) + [               // eski config.php'lerde auth bölümü yoksa varsayılanlar
-    'token_ttl_hours' => 8, 'cookie_name' => 'kt_token', 'cookie_secure' => false,
-    'max_failed_logins' => 5, 'lock_minutes' => 15, 'student_email_domains' => [],
-];
-// Eski config.php'lerde "integrations" bölümü yoksa değerler ortam değişkenlerinden alınır
-$config['integrations'] = ($config['integrations'] ?? []) + Integrations::defaults();
+// Ayarlar tek yerden (Hafta 14): config.php (yoksa config.example.php) + ortam değişkenleri / backend/.env.
+// API anahtarları ve canlı sunucu ayarları (DB_*, APP_ENV, COOKIE_SECURE…) koda değil ortama yazılır.
+$config = Config::load(dirname(__DIR__));
 
 // Tarihler Türkiye saatine göre
 date_default_timezone_set('Europe/Istanbul');
