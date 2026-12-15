@@ -138,8 +138,40 @@ function a11yInit() {
   });
 }
 
-// Sayfa yüklenince menüyü çiz
-document.addEventListener('DOMContentLoaded', () => { a11yInit(); renderNav(); });
+/**
+ * Hafta 15: /api/health cevabı (sürüm, commit, servis durumu). Aynı sekmede 5 dakika hatırlanır;
+ * her sayfa açılışında sunucuya tekrar sorulmaz. Tarayıcı depolaması kapalıysa her seferinde sorulur.
+ */
+async function siteHealth() {
+  const KEY = 'kt_health', TTL = 5 * 60 * 1000;
+  try {
+    const c = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+    if (c && Date.now() - c.t < TTL) return c.h;
+  } catch (e) {}
+  const h = await apiGet('/health');
+  try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), h })); } catch (e) {}
+  return h;
+}
+
+/**
+ * Hafta 15: Her sayfada ortak alt bilgi: proje, sürüm (v1.0.0), Hakkında ve GitHub bağlantıları.
+ * Sayfada <footer> varsa doldurulur, yoksa eklenir. Sürüm gelmezse sadece proje bilgisi kalır.
+ */
+async function siteFooter() {
+  let f = document.querySelector('body > footer');
+  if (!f) { f = document.createElement('footer'); document.body.appendChild(f); }
+  f.classList.add('site-footer', 'no-print');
+  const repo = 'https://github.com/pelinkabadayi-21/kampus-takas-web-';
+  f.innerHTML = `<span>Bingöl Üniversitesi · Bilgisayar Programcılığı · Bilgisayar Uygulamaları I — P20</span>
+    <span><a href="${PAGES}hakkinda.html">Hakkında</a> · <a href="${repo}" rel="noopener">GitHub</a><span id="site-version"></span></span>`;
+  try {
+    const h = await siteHealth();
+    if (h.version) document.getElementById('site-version').textContent = ` · v${h.version}`;
+  } catch (e) {}
+}
+
+// Sayfa yüklenince menüyü ve alt bilgiyi çiz
+document.addEventListener('DOMContentLoaded', () => { a11yInit(); renderNav(); siteFooter(); });
 
 // Kullanıcı hatalı alanı düzeltmeye başlayınca o alanın hata mesajını temizle
 // Kullanıcı hatalı alana yazmaya başlayınca kırmızılığı kaldır

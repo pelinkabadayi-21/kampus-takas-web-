@@ -78,7 +78,7 @@ try {
     $check("Çalışan sürüm VERSION dosyasıyla aynı ($beklenen)", ($h['version'] ?? '') === $beklenen, $h['version'] ?? null);
     $check('Harici servis durumu raporlanıyor (anahtar değeri gösterilmeden)', is_array($h['integrations'] ?? null) && !preg_match('/key|secret|api_?key/i', json_encode($h['integrations'])), $h['integrations'] ?? null);
     $sayfalar = ['frontend/', 'frontend/404.html'];
-    foreach (['ilanlar', 'ilan', 'giris', 'kayit', 'hesabim', 'ilan-ver', 'mesajlar', 'teklifler', 'bildirimler', 'istatistikler', 'yonetim'] as $p) $sayfalar[] = "frontend/pages/$p.html";
+    foreach (['ilanlar', 'ilan', 'giris', 'kayit', 'hesabim', 'ilan-ver', 'mesajlar', 'teklifler', 'bildirimler', 'istatistikler', 'yonetim', 'hakkinda'] as $p) $sayfalar[] = "frontend/pages/$p.html";
     $acilmayan = [];
     foreach ($sayfalar as $p) if (istek('GET', "$site/$p")['status'] !== 200) $acilmayan[] = $p;
     $check(count($sayfalar) . ' arayüz sayfasının hepsi açılıyor (200)', !$acilmayan, $acilmayan);

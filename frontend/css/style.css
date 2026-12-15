@@ -39,6 +39,9 @@ a { color: var(--primary); text-decoration: none; }
 .module small { color: var(--muted); }
 
 footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 24px; }
+/* Hafta 15: ortak alt bilgi (sürüm, Hakkında, GitHub) */
+.site-footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; border-top: 1px solid #e6e2f0; margin-top: 8px; }
+.site-footer a { color: var(--primary-dark); text-decoration: underline; }
 
 /* ---------- Hafta 4: ilan listesi ve detay ---------- */
 .muted { color: var(--muted); }
@@ -359,3 +362,24 @@ main:focus { outline: none; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 .modules { list-style: none; }
+
+/* Hafta 15: Hakkında / sistem haritası sayfası */
+.about-facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; align-items: center; margin-bottom: 8px; }
+.about-facts dt { font-weight: 600; color: var(--muted); }
+.about-facts dd.status { margin: 0; justify-self: start; }
+.about-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.about-table th, .about-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #eee; vertical-align: top; }
+.about-table thead th { color: var(--muted); font-weight: 600; }
+.about-table tbody th { white-space: nowrap; font-weight: 600; }
+.about-flow, .about-list { padding-left: 22px; display: grid; gap: 6px; }
+.about-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+@media (max-width: 600px) {
+  .about-facts { grid-template-columns: 1fr; gap: 2px; }
+  .about-facts dd { margin-bottom: 8px; }
+  /* Telefonda tablo satırları kart gibi alt alta: yatay kaydırma gerekmez */
+  .about-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .about-table tr { display: block; padding: 10px 0; border-bottom: 1px solid #eee; }
+  .about-table th, .about-table td { display: block; border: 0; padding: 2px 0; }
+  .about-table tbody th { white-space: normal; }
+  .about-table td:nth-child(2)::before { content: "Hafta "; color: var(--muted); }
+}

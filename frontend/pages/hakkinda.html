@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<!-- Hafta 15: Hakkında / sistem haritası. Final savunmasında "sistemin tamamını uçtan uca anlat" sorusu için
+     tek sayfa: sürüm, canlı durum, 11 modül (hangi hafta, nerede denenir), mimari ve teknolojiler. Giriş gerekmez. -->
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hakkında – Kampüs Takas</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <a href="../index.html" class="logo">📚 Kampüs Takas</a>
+    <nav id="main-nav"><a href="../index.html">Ana Sayfa</a><a href="ilanlar.html">İlanlar</a></nav>
+  </header>
+
+  <main class="container about">
+    <h1 class="page-title">ℹ️ Kampüs Takas hakkında</h1>
+
+    <section class="card" aria-labelledby="h-surum">
+      <h2 id="h-surum">Sürüm ve sistem durumu</h2>
+      <dl class="about-facts" role="status" aria-live="polite">
+        <dt>Sürüm</dt><dd id="about-version">kontrol ediliyor…</dd>
+        <dt>API</dt><dd id="about-api">kontrol ediliyor…</dd>
+        <dt>Veritabanı</dt><dd id="about-db">kontrol ediliyor…</dd>
+        <dt>Harici servisler</dt><dd id="about-int">kontrol ediliyor…</dd>
+      </dl>
+      <p class="muted small">Sürüm, depodaki <code>VERSION</code> dosyasından okunur ve GitHub'daki etiketle aynıdır. Canlı sunucuda çalışan commit de gösterilir.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-ne">
+      <h2 id="h-ne">Ne işe yarar?</h2>
+      <p>Öğrenciler ders kitaplarını ve eşyalarını değerinde satamıyor, çoğu çöpe gidiyor. Kampüs Takas'ta öğrenci ilan açar; diğerleri <strong>satın almak, takas etmek veya bağış istemek</strong> için teklif verir, ilan üzerinden mesajlaşır, takas bitince birbirini değerlendirir.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-moduller">
+      <h2 id="h-moduller">11 modül – hangi hafta, nerede denenir?</h2>
+      <div class="table-wrap">
+        <table class="about-table">
+          <caption class="sr-only">Modüller, eklendiği hafta, ne yaptığı ve denenebileceği sayfa</caption>
+          <thead><tr><th scope="col">Modül</th><th scope="col">Hafta</th><th scope="col">Ne yapar?</th><th scope="col">Dene</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">🔐 Hesap ve roller</th><td>5</td><td>Kayıt, giriş, bcrypt parola, HttpOnly çerez, hesap kilidi, öğrenci/yönetici rolü</td><td><a href="giris.html">Giriş</a></td></tr>
+            <tr><th scope="row">📝 İlan ve fotoğraf</th><td>4, 6</td><td>Satış/takas/bağış ilanı, 5 fotoğraf, durum geçişleri, K8 kuralı</td><td><a href="ilan-ver.html">İlan Ver</a></td></tr>
+            <tr><th scope="row">🔎 Katalog ve arama</th><td>4, 6</td><td>Arama, kategori, tür, fiyat, durum filtresi ve sıralama</td><td><a href="ilanlar.html">İlanlar</a></td></tr>
+            <tr><th scope="row">💬 Mesajlaşma</th><td>7</td><td>İlan üzerinden sohbet, okundu bilgisi, dakikada 10 mesaj sınırı</td><td><a href="mesajlar.html">Mesajlar</a></td></tr>
+            <tr><th scope="row">🔄 Takas teklifi</th><td>7</td><td>Kabul/red/geri çek/tamamla; kabul edilince diğer teklifler kapanır (transaction)</td><td><a href="teklifler.html">Teklifler</a></td></tr>
+            <tr><th scope="row">⭐ Değerlendirme</th><td>8</td><td>Tamamlanan takastan sonra 1–5 yıldız ve yorum</td><td><a href="hesabim.html">Hesabım</a></td></tr>
+            <tr><th scope="row">🔔 Bildirim</th><td>7, 9</td><td>Olay tabanlı site içi bildirim + isteğe bağlı e-posta (Brevo)</td><td><a href="bildirimler.html">Bildirimler</a></td></tr>
+            <tr><th scope="row">🌐 Harici API</th><td>9</td><td>Cloudinary fotoğraf depolama, Brevo e-posta; erişilemezse yedek yol</td><td><a href="yonetim.html">Yönetim</a></td></tr>
+            <tr><th scope="row">🤖 Yapay zekâ önerisi</th><td>10</td><td>Başlıktan kategori ve fiyat önerisi (Gemini, yoksa kural tabanlı), çıktı doğrulama</td><td><a href="ilan-ver.html">İlan Ver → Öneri al</a></td></tr>
+            <tr><th scope="row">🎓 Öğrenci doğrulama</th><td>11</td><td>Okul e-postasına 6 haneli kod; doğrulanmamış hesap ilan/teklif veremez</td><td><a href="hesabim.html">Hesabım</a></td></tr>
+            <tr><th scope="row">📊 İstatistikler</th><td>12</td><td>SVG grafikler, CSV, yöneticiye haftalık özet</td><td><a href="istatistikler.html">İstatistikler</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-mimari">
+      <h2 id="h-mimari">Mimari – bir istek nereden geçer?</h2>
+      <ol class="about-flow">
+        <li><strong>Arayüz</strong> (HTML, CSS, JavaScript) <code>fetch</code> ile JSON isteği atar; oturum HttpOnly çerezde.</li>
+        <li><strong>Tek giriş noktası</strong> <code>backend/public/index.php</code> → yönlendirici adrese göre denetleyiciyi seçer.</li>
+        <li><strong>Denetleyici</strong> (Controllers) girdiyi alır, yetkiyi kontrol eder.</li>
+        <li><strong>Servis</strong> (Services) iş kurallarını uygular: K1–K8, T1–T8, V1–V8…</li>
+        <li><strong>Depo</strong> (Repositories) hazır ifadelerle (PDO) MySQL'e yazar/okur.</li>
+        <li>Olaylar (teklif kabul edildi…) <strong>bildirim ve e-posta</strong> dinleyicilerini tetikler; e-posta çökse bile işlem tamamlanır.</li>
+      </ol>
+      <p class="muted small">Ayrıntı: GitHub'da <code>docs/mimari.md</code>, <code>docs/moduller.md</code>, <code>docs/api.md</code>.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-kalite">
+      <h2 id="h-kalite">Kalite ve güvence</h2>
+      <ul class="about-list">
+        <li><strong>13 test dosyası</strong>: birim, entegrasyon, uçtan uca ve final demo senaryosu; 61 iş kuralından 59'u otomatik testli.</li>
+        <li><strong>Dağıtım öncesi kontrol</strong> (<code>kontrol.php</code>) ve <strong>son sürüm kontrolü</strong> (<code>surum.php</code>) etiketlemeden önce çalışır.</li>
+        <li><strong>Güvenlik</strong>: bcrypt, SHA-256 ile saklanan oturum anahtarı, hazır ifadeler, XSS kaçışı, anahtarlar ortam değişkeninde.</li>
+        <li><strong>Erişilebilirlik</strong>: klavyeyle kullanım, ekran okuyucu etiketleri, WCAG AA renk kontrastı.</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="h-tek">
+      <h2 id="h-tek">Teknolojiler ve bağlantılar</h2>
+      <p>PHP 8 (katmanlı mimari, PDO) · MySQL / MariaDB · HTML, CSS, JavaScript (kütüphanesiz) · Cloudinary · Brevo · Google Gemini · Docker + Render</p>
+      <p class="about-links">
+        <a class="btn btn-sm" href="https://github.com/pelinkabadayi-21/kampus-takas-web-" rel="noopener">GitHub deposu</a>
+        <a class="btn btn-sm btn-outline" id="about-release" href="https://github.com/pelinkabadayi-21/kampus-takas-web-/releases" rel="noopener">Sürüm notları</a>
+      </p>
+      <p class="muted small">Bingöl Üniversitesi · Bilgisayar Programcılığı · Bilgisayar Uygulamaları I — P20 · Pelin KABADAYI. Örnek verideki bütün kişi ve ilanlar uydurmadır.</p>
+    </section>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/hakkinda.js"></script>
+</body>
+</html>

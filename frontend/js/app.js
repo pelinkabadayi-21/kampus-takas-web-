@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   try {
     // Backend ve veritabanı çalışıyor mu kontrol et
-    const h = await apiGet('/health');
+    const h = await siteHealth();   // Hafta 15: sürüm bilgisi de bu cevapta, alt bilgiyle aynı istek
     setStatus(apiEl, true, 'API çalışıyor');
     setStatus(dbEl, h.database.ok, h.database.ok ? 'Veritabanı bağlı' : 'Veritabanı: ' + h.database.message);
     // Hafta 9: harici servisler. Anahtar girilmemişse hata değildir, o özellik kapalı çalışır (gri rozet).
@@ -18,6 +18,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       intEl.textContent = `Fotoğraflar: ${cloud ? 'Cloudinary ☁️' : 'sunucu diski'} · E-posta bildirimi: ${mail ? 'açık ✉️' : 'kapalı'} · Öneri: ${ai ? 'yapay zekâ 🤖' : 'kural tabanlı'}`;
       intEl.className = 'status' + (cloud && mail ? ' ok' : '');
       intEl.hidden = false;
+    }
+    // Hafta 15: çalışan sürüm (ve canlıda commit); GitHub'daki etiketle aynı olmalı
+    const verEl = document.getElementById('ver-status');
+    if (h.version) {
+      verEl.textContent = `Sürüm v${h.version}` + (h.commit ? ` · commit ${h.commit}` : '');
+      verEl.className = 'status' + (/^\d+\.\d+\.\d+$/.test(h.version) ? ' ok' : '');
+      verEl.hidden = false;
     }
     if (!h.database.ok) { latestEl.innerHTML = '<p class="muted">Veritabanı bağlı değil.</p>'; return; }
 
