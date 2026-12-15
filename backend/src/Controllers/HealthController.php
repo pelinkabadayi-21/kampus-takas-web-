@@ -26,6 +26,9 @@ class HealthController
             'success'  => true,
             'app'      => $this->config['app']['name'],
             'api'      => 'çalışıyor',
+            // Hafta 15: hangi sürüm ve (canlıda) hangi commit çalışıyor → savunmada "etiketli sürüm canlıda" kanıtı
+            'version'  => $this->config['app']['version'] ?? 'geliştirme',
+            'commit'   => $this->config['app']['commit'] ?? null,
             'database' => ['ok' => $dbOk, 'message' => $dbMessage],
             // Hafta 9: hangi harici servis açık (anahtarlar gösterilmez)
             'integrations' => $this->integrations?->status(),

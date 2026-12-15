@@ -10,6 +10,7 @@
  *   php backend/tests/calistir.php --rapor         # + docs/test-sonuc-raporu.md
  *   php backend/tests/calistir.php --rapor --canli # + gerçek dış servisler (Brevo, Cloudinary, Gemini)
  *   php backend/tests/calistir.php --api=http://localhost/kampus-takas-web-/backend/public/api
+ *   php backend/tests/calistir.php --site=http://localhost/kampus-takas-web-   # final senaryosu için kök adres (Hafta 15)
  *
  * Test piramidi (alttan üste: çok, hızlı → az, yavaş):
  *   birim        : tek servis, sahte bağımlılıklar, bellek içi veritabanı (sunucu gerekmez)
@@ -21,7 +22,13 @@ if (PHP_SAPI !== 'cli') exit('Sadece komut satırından çalışır.');
 $dir  = __DIR__;
 $root = dirname(__DIR__, 2);
 $opts = ['rapor' => in_array('--rapor', $argv, true), 'canli' => in_array('--canli', $argv, true), 'api' => null];
-foreach ($argv as $a) if (str_starts_with($a, '--api=')) $opts['api'] = substr($a, 6);
+$opts['site'] = null;
+foreach ($argv as $a) {
+    if (str_starts_with($a, '--api=')) $opts['api'] = substr($a, 6);
+    if (str_starts_with($a, '--site=')) $opts['site'] = rtrim(substr($a, 7), '/');
+}
+// Hafta 15: --api verildiyse sitenin kök adresi ondan çıkarılır (…/backend/public/api → …)
+if (!$opts['site'] && $opts['api']) $opts['site'] = preg_replace('#/backend/public/api/?$#', '', $opts['api']);
 
 $suites = [
     ['istatistik_test',      'birim',       'İstatistik hesapları (Hafta 12)'],
@@ -36,6 +43,7 @@ $suites = [
     ['ogrenci_test',         'entegrasyon', 'Öğrenci kuralları (Hafta 4–7)'],
     ['sinir_test',           'entegrasyon', 'Sınır ve hata senaryoları (Hafta 13)'],
     ['e2e_test',             'uçtan uca',   'Kayıttan değerlendirmeye HTTP akışı (Hafta 13)'],
+    ['senaryo_test',         'uçtan uca',   'Final demo senaryosu: 11 modül birlikte (Hafta 15)'],
 ];
 if ($opts['canli']) $suites[] = ['api_canli_test', 'canlı', 'Gerçek Brevo / Cloudinary / Gemini (Hafta 9–10)'];
 
@@ -47,6 +55,7 @@ foreach ($suites as [$name, $type, $desc]) {
     $wrap = getenv('KT_TEST_WRAPPER');
     $cmd = escapeshellarg(PHP_BINARY) . ($wrap ? ' ' . escapeshellarg($wrap) : '') . ' ' . escapeshellarg("$dir/$name.php");
     if ($name === 'e2e_test' && $opts['api']) $cmd .= ' ' . escapeshellarg($opts['api']);
+    if ($name === 'senaryo_test' && $opts['site']) $cmd .= ' ' . escapeshellarg($opts['site']);
     $t0 = microtime(true);
     $out = []; $code = 0;
     exec("$cmd 2>&1", $out, $code);

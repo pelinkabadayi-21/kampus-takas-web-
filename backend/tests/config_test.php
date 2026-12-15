@@ -75,6 +75,20 @@ $check('.gitignore: backend/config/config.php', str_contains($ignore, 'backend/c
 $check('.env.example\'da hiçbir anahtarın değeri yok', !preg_match('/^(CLOUDINARY_URL|BREVO_API_KEY|GEMINI_API_KEY|DB_PASS)=\S+/m', (string) file_get_contents("$root/backend/.env.example")));
 $check('backend/.htaccess tarayıcı erişimini kapatıyor (.env okunamaz)', str_contains((string) file_get_contents("$root/backend/.htaccess"), 'Require all denied'));
 
+echo "SÜRÜM (Hafta 15)\n";
+$vd = sys_get_temp_dir() . "/kt_surum_" . getmypid(); @mkdir($vd);
+$check('VERSION dosyası anlamsal sürüm (ANA.ARA.YAMA)', (bool) preg_match('/^\d+\.\d+\.\d+$/', Config::version($root)));
+$check('Config::load sürümü ayara koyar', Config::load("$root/backend")['app']['version'] === Config::version($root));
+$check('VERSION dosyası yoksa "geliştirme" (site çalışmaya devam eder)', Config::version($vd) === 'geliştirme');
+file_put_contents("$vd/VERSION", "bir-sürüm\n");
+$check('Bozuk VERSION → "geliştirme"', Config::version($vd) === 'geliştirme');
+file_put_contents("$vd/VERSION", " 2.1.0-rc.1 \n");
+$check('Ön sürüm eki (2.1.0-rc.1) ve boşluklar kabul', Config::version($vd) === '2.1.0-rc.1');
+@unlink("$vd/VERSION"); @rmdir($vd);
+putenv('GIT_COMMIT=ABCDEF1234567'); $check('GIT_COMMIT kısaltılır (7 karakter, küçük harf)', Config::load($d2)['app']['commit'] === 'abcdef1');
+putenv('GIT_COMMIT=<script>'); $check('Geçersiz commit değeri yok sayılır', Config::load($d2)['app']['commit'] === null);
+putenv('GIT_COMMIT');
+
 // Temizlik
 $clean();
 foreach ($dirs as $d) { @unlink("$d/.env"); @unlink("$d/config/config.php"); @unlink("$d/config/config.example.php"); @rmdir("$d/config"); @rmdir($d); }

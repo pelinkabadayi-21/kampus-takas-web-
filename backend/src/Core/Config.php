@@ -61,6 +61,23 @@ class Config
         // Ortam adı: production'da debug her zaman kapalı (hata ayrıntısı ziyaretçiye gösterilmez)
         $c['app']['env'] = Env::get('APP_ENV', $c['app']['env'] ?? 'development');
         if ($c['app']['env'] === 'production') $c['app']['debug'] = false;
+
+        // Hafta 15: sürüm bilgisi. Tek kaynak depo kökündeki VERSION dosyası (Git etiketi v1.0.0 ile aynı olmalı).
+        // GIT_COMMIT: canlıda hangi commit'in çalıştığı (Render RENDER_GIT_COMMIT'i start.sh ile .env'e yazar).
+        $c['app']['version'] = self::version(dirname($dir));
+        $commit = Env::get('GIT_COMMIT');
+        $c['app']['commit'] = preg_match('/^[0-9a-f]{7,40}$/i', $commit) ? substr(strtolower($commit), 0, 7) : null;
         return $c;
+    }
+
+    /**
+     * Hafta 15: Uygulama sürümü (anlamsal sürüm: ANA.ARA.YAMA, ör. 1.0.0).
+     * VERSION dosyası yoksa veya biçimi bozuksa "geliştirme" döner; site yine çalışır.
+     */
+    public static function version(string $rootDir): string
+    {
+        $file = "$rootDir/VERSION";
+        $v = is_file($file) ? trim((string) file_get_contents($file)) : '';
+        return preg_match('/^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/', $v) ? $v : 'geliştirme';
     }
 }
