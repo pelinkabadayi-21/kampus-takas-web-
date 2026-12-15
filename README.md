@@ -2,12 +2,12 @@
 
 Üniversite öğrencileri için ikinci el **kitap ve eşya ilan, takas ve mesajlaşma** platformu.
 
-**🌐 Canlı:** https://kampus-takas.onrender.com &nbsp;·&nbsp; **Ders:** Bilgisayar Uygulamaları I – Proje Tabanlı · **P20 – Kampüs İkinci El Kitap ve Eşya Takas** · Bingöl Üniversitesi, Bilgisayar Programcılığı
+**🌐 Canlı:** https://kampus-takas.onrender.com &nbsp;·&nbsp; **Sürüm:** [`v1.0.0`](CHANGELOG.md) (final) &nbsp;·&nbsp; **Ders:** Bilgisayar Uygulamaları I – Proje Tabanlı · **P20 – Kampüs İkinci El Kitap ve Eşya Takas** · Bingöl Üniversitesi, Bilgisayar Programcılığı
 
 ![İlanlar sayfası](docs/img/ilanlar.png)
 
 ## İçindekiler
-[Ne işe yarar](#ne-işe-yarar) · [Hızlı başlangıç](#hızlı-başlangıç-xampp) · [Kullanım](#kullanım) · [Ortam değişkenleri](#ortam-değişkenleri) · [Testler](#testler) · [Canlıya alma](#canlıya-alma) · [Proje yapısı](#proje-yapısı) · [Dokümantasyon](#dokümantasyon) · [Sorun giderme](#sorun-giderme) · [Öğrenci bölümleri](#öğrencinin-kendi-geliştirdiği-bölümler) · [Haftalık ilerleme](#haftalık-ilerleme)
+[Ne işe yarar](#ne-işe-yarar) · [Hızlı başlangıç](#hızlı-başlangıç-xampp) · [Kullanım](#kullanım) · [Ortam değişkenleri](#ortam-değişkenleri) · [Testler](#testler) · [Canlıya alma](#canlıya-alma) · [Proje yapısı](#proje-yapısı) · [Dokümantasyon](#dokümantasyon) · [Sorun giderme](#sorun-giderme) · [Öğrenci bölümleri](#öğrencinin-kendi-geliştirdiği-bölümler) · [Sürümler](#sürümler) · [Haftalık ilerleme](#haftalık-ilerleme)
 
 ## Ne işe yarar
 Öğrenciler ders kitaplarını ve eşyalarını değerinde satamıyor, çoğu çöpe gidiyor. Kampüs Takas'ta öğrenci ilan açar; diğerleri **satın almak, takas etmek veya bağış istemek** için teklif verir, ilan üzerinden mesajlaşır, takas bitince birbirini değerlendirir.
@@ -89,11 +89,12 @@ Tam liste ve öncelik sırası: [docs/dagitim.md#2-ortam-değişkenleri](docs/da
 
 ## Testler
 ```bash
-php backend/tests/calistir.php            # 12 test dosyası, ~420 kontrol, kural kapsamı
+php backend/tests/calistir.php            # 13 test dosyası, ~470 kontrol, kural kapsamı
+php backend/tests/senaryo_test.php        # final demo senaryosu (S1–S9), 44 kontrol
 php backend/tests/calistir.php --rapor    # + docs/test-sonuc-raporu.md yazar
 php backend/tests/sinir_test.php          # tek bir dosya
 ```
-Uçtan uca test (`e2e_test`) Apache açıkken siteye gerçek istek atar; kapalıysa "atlandı" der. Gerçek dış servislerle deneme: `--canli` (`.env` gerekir). Son rapor: [docs/test-sonuc-raporu.md](docs/test-sonuc-raporu.md) · Bulunan ve düzeltilen hatalar: [docs/hata-listesi.md](docs/hata-listesi.md)
+Uçtan uca testler (`e2e_test`, `senaryo_test`) Apache açıkken siteye gerçek istek atar; kapalıysa "atlandı" der. Gerçek dış servislerle deneme: `--canli` (`.env` gerekir). Son rapor: [docs/test-sonuc-raporu.md](docs/test-sonuc-raporu.md) · Bulunan ve düzeltilen hatalar: [docs/hata-listesi.md](docs/hata-listesi.md)
 
 ## Canlıya alma
 Site Docker ile Render'da yayında; `main` dalına her push otomatik yayınlanır.
@@ -109,12 +110,13 @@ backend/
   public/        tek dışa açık klasör: index.php (API giriş noktası), uploads/
   src/           Core/ · Controllers/ (sunum) · Services/ (iş kuralları) · Repositories/ (SQL)
   database/      migrations/ (001–017), seeds/, migrate.php
-  scripts/       kontrol.php (dağıtım öncesi kontrol), haftalik_ozet.php (zamanlanmış görev)
+  scripts/       kontrol.php (dağıtım öncesi kontrol), surum.php (son sürüm kontrolü), haftalik_ozet.php (zamanlanmış görev)
   tests/         birim, entegrasyon ve uçtan uca testler + calistir.php
   .env.example   ortam değişkenlerinin adları
-frontend/        index.html, pages/ (11 sayfa), js/, css/
+frontend/        index.html, pages/ (12 sayfa), js/, css/
 docker/          canlı sunucu açılış betiği ve ayarları
 docs/            teknik dokümantasyon ve haftalık raporlar
+VERSION          sürümün tek kaynağı (1.0.0) · CHANGELOG.md sürüm notları
 ```
 
 ## Dokümantasyon
@@ -127,7 +129,9 @@ docs/            teknik dokümantasyon ve haftalık raporlar
 | [Veri modeli (ER)](docs/er-diyagrami.md) | Tablolar ve ilişkiler |
 | [Güvenlik notu](docs/guvenlik-notu.md) | Parola, oturum, yetki, XSS/SQL enjeksiyonu önlemleri |
 | [Test raporu](docs/test-sonuc-raporu.md) · [Hata listesi](docs/hata-listesi.md) | Test sonuçları, kural kapsamı, düzeltilen hatalar |
-| [Demo senaryosu](docs/demo-senaryosu.md) | Sunumda gösterilecek akış |
+| [Sürüm notları (CHANGELOG)](CHANGELOG.md) | v0.8.0 ve v1.0.0'da neler var |
+| [Demo senaryosu](docs/demo-senaryosu.md) | Final demosu (S1–S9), hazırlık listesi, yedek plan |
+| [Sunum planı](docs/sunum.md) · [Savunma hazırlığı](docs/savunma-hazirlik.md) | Slayt akışı ve notlar; sözlü sorular, mimari kararların artı/eksileri |
 
 ## Sorun giderme
 | Belirti | Çözüm |
@@ -153,12 +157,19 @@ docs/            teknik dokümantasyon ve haftalık raporlar
 | 12 | Metrik/hesap mantığı ve görselleştirme — I8: en çok takas edilen kategori (işlem sayısı → ilgi oranı → medyan süre, en az 3 işlem); SVG grafikler ve haftalık özet bildirimi | `StatsService::topCategory()`, `buckets()`, `rate()`, `median()`, `frontend/js/grafik.js` |
 | 13 | Kendi testlerim (sınır ve hata senaryoları: T8 tam sınırı, arama özel karakterleri, liste girdisi, ondalık puan, parola bayt sınırı) ve B2 hatasının adım adım ayıklanması | `backend/tests/sinir_test.php`, `Request::assertScalars()`, `docs/hata-listesi.md` |
 | 14 | Mimari ve modül açıklamaları (kendi anlatımımla) ve kurulum adımlarının temiz ortamda (ayrı klasör + ayrı veritabanı) doğrulanması | `docs/mimari.md`, `docs/moduller.md`, `docs/dagitim.md`, `backend/scripts/kontrol.php` |
+| 15 | Tüm sistemi uçtan uca kendim anlatmak; sunum ve demoyu kendim hazırlamak | `docs/savunma-hazirlik.md`, `docs/sunum.md`, `docs/demo-senaryosu.md`, `frontend/pages/hakkinda.html` |
 
-Ayrıntılar her haftanın raporunda (`docs/hafta-0N.md`), test: `php backend/tests/ogrenci_test.php` (H4–H7), `php backend/tests/api_integration_test.php` (H9), `php backend/tests/ai_test.php` (H10) `php backend/tests/sinir_test.php` (H13) ve `php backend/scripts/kontrol.php` (H14). Haftalık ilerleme raporları ve AI kullanım günlükleri: `docs/raporlar/`.
+Ayrıntılar her haftanın raporunda (`docs/hafta-0N.md`), test: `php backend/tests/ogrenci_test.php` (H4–H7), `php backend/tests/api_integration_test.php` (H9), `php backend/tests/ai_test.php` (H10) `php backend/tests/sinir_test.php` (H13) , `php backend/scripts/kontrol.php` (H14) ve `php backend/tests/senaryo_test.php` (H15). Haftalık ilerleme raporları ve AI kullanım günlükleri: `docs/raporlar/`.
+
+## Sürümler
+| Sürüm | Tarih | Ne | Demo |
+|---|---|---|---|
+| **`v1.0.0`** (final) | 16.12.2026 | 11 modülün hepsi, final entegrasyon ve savunma | [demo-senaryosu.md](docs/demo-senaryosu.md) |
+| `v0.8.0` (vize) | 12.11.2026 | Çekirdek modüller ve ilk canlı yayın | `git show v0.8.0:docs/demo-senaryosu.md` |
+
+GitHub → **Tags** ve [CHANGELOG.md](CHANGELOG.md). Çalışan sürüm: `/api/health` → `version`, ayrıca her sayfanın alt bilgisi. Etiketlemeden önce: `php backend/scripts/surum.php`.
 
 ## Haftalık İlerleme
-
-**Ara sürüm (vize): `v0.8.0`** — GitHub → Releases / Tags.
 
 Her haftanın commit mesajı **"Hafta N [backend] / [frontend] / [docs]"** ile başlar. GitHub'da **Commits** sayfasında hangi haftada neyin eklendiğini, commit'e tıklayınca da değişen satırları görebilirsin. Haftanın ayrıntılı açıklaması `docs/hafta-NN.md` raporundadır.
 
@@ -176,6 +187,7 @@ Her haftanın commit mesajı **"Hafta N [backend] / [frontend] / [docs]"** ile b
 | 12 | Raporlama/Bildirim: İlan/İşlem İstatistikleri | [hafta-12.md](docs/hafta-12.md) | `StatsRepository` (GROUP BY toplulaştırma sorguları), `StatsService` (I1–I8: işlem tanımı, boş günleri 0 ile doldurma, medyan, az veri, en çok takas edilen kategori), CSV dışa aktarma, haftalık özet bildirimi + `scripts/haftalik_ozet.php` zamanlanmış görev, migration 017 (`completed_at`, `stat_reports`), 67 testlik `istatistik_test.php` | İstatistik panosu (`istatistikler.html`): KPI kutuları, kendi yazdığımız SVG grafikler (çizgi, çubuk, sütun, huni), tablo görünümü, filtreler, CSV ve yazdır/PDF, benim istatistiklerim, yönetici haftalık özet butonu |
 | 13 | Test ve Hata Ayıklama | [hafta-13.md](docs/hafta-13.md) · [test raporu](docs/test-sonuc-raporu.md) · [hata listesi](docs/hata-listesi.md) | 75 kontrollük `sinir_test.php`, 30 kontrollük uçtan uca `e2e_test.php`, test çalıştırıcı `calistir.php` (katman, kural kapsamı %97, otomatik rapor), 5 hatanın düzeltilmesi: B1 arama `%`/`_`, B2 liste girdisi → "Array", B3 ondalık puan, B4 T8 mesajı, B5 boşluklu arama | — (arama düzeltmeleri sunucu tarafında; sayfalar değişmedi) |
 | 14 | Dokümantasyon, Arayüz İyileştirme ve Dağıtım Hazırlığı | [hafta-14.md](docs/hafta-14.md) · [mimari](docs/mimari.md) · [modüller](docs/moduller.md) · [API](docs/api.md) · [dağıtım](docs/dagitim.md) | Ayarlar tek yerden ve ortam değişkenleriyle (`Core/Config.php`: `DB_*`, `APP_ENV`, `COOKIE_SECURE`), dağıtım öncesi kontrol betiği `scripts/kontrol.php` (eklentiler, migration, izinler, gizli anahtar taraması, canlıda debug/çerez/root kontrolü), Docker açılışında otomatik kontrol, 22 kontrollük `config_test.php` | Erişilebilirlik: içeriğe atla bağlantısı, klavye odak çerçevesi, menüde bulunulan sayfa, etiketli filtreler, ekran okuyucuya durum mesajları, hatalı alana odak, WCAG AA renk kontrastı, hareket azaltma; telefonda sıkışan ilan filtreleri düzeltildi; boş sonuçta "Filtreleri temizle"; 404 sayfası; README baştan yazıldı |
+| 15 | Final Entegrasyon ve Savunma Hazırlığı | [hafta-15.md](docs/hafta-15.md) · [CHANGELOG](CHANGELOG.md) · [demo](docs/demo-senaryosu.md) · [sunum](docs/sunum.md) · [savunma](docs/savunma-hazirlik.md) | Sürüm bilgisi (`VERSION`, `/api/health` → `version`, `commit`), final demo senaryosunu baştan sona deneyen 44 kontrollük `senaryo_test.php`, son sürüm kontrol betiği `scripts/surum.php`, `v1.0.0` etiketi (ve eksik kalan `v0.8.0`), 468 kontrol geçti | Hakkında / sistem haritası sayfası (sürüm, canlı durum, 11 modül, mimari), her sayfada sürümlü alt bilgi, ana sayfada sürüm rozeti; 14 sayfa × 4 rol × 2 ekran tarandı (JS hatası ve taşma yok) |
 
 ---
 Bingöl Üniversitesi · Bilgisayar Teknolojileri Bölümü · Bilgisayar Programcılığı · Bilgisayar Uygulamaları I — Pelin KABADAYI (251161033). Örnek verideki bütün kişi ve ilanlar uydurmadır.

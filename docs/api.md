@@ -53,7 +53,7 @@ Hatalı cevaplarda `success: false`, okunabilir bir `error` ve (form hatalarınd
 
 | Yöntem | Adres | Erişim | Açıklama |
 |---|---|---|---|
-| GET | `/health` | 🔓 | API, veritabanı ve harici servis durumu. Anahtarlar **gösterilmez**, sadece açık/kapalı. |
+| GET | `/health` | 🔓 | API, veritabanı ve harici servis durumu. Anahtarlar **gösterilmez**, sadece açık/kapalı. Hafta 15: `version` (VERSION dosyası, ör. `1.0.0`) ve `commit` (canlıda çalışan commit, yoksa `null`). |
 
 ```json
 { "success": true, "app": "Kampüs Takas", "api": "çalışıyor", "database": { "ok": true, "message": "bağlantı başarılı" },

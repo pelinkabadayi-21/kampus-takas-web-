@@ -4,36 +4,38 @@
 
 | | |
 |---|---|
-| Tarih | 10.12.2026 23:22 |
-| Ortam | PHP 8.2.12 · Windows · mysql 10.4.32-MariaDB |
+| Tarih | 16.12.2026 00:19 |
+| Ortam | PHP 8.3.6 · Linux · mysql 10.11.14-MariaDB-0ubuntu0.24.04.1 |
 | Sonuç | ✅ **Bütün testler geçti** |
-| Kontroller | 395 geçti · 0 kırık |
-| Süre | 31.2 sn |
+| Kontroller | 468 geçti · 0 kırık |
+| Süre | 5.8 sn |
 | Kural kapsamı | 59 / 61 kural otomatik testle geçiyor (%97) · 2 kural elle test ediliyor |
 
 ## Test piramidi
 
 | Katman | Dosya | Kontrol | Ne test eder |
 |---|---|---|---|
-| birim | 4 | 230 | Tek servis; sahte e-posta/yapay zekâ/saat, bellek içi veritabanı |
+| birim | 5 | 259 | Tek servis; sahte e-posta/yapay zekâ/saat, bellek içi veritabanı |
 | entegrasyon | 6 | 135 | Servis + gerçek MySQL (kurallar, CHECK, FK, toplu işlem) |
-| uçtan uca | 1 | 30 | Çalışan siteye HTTP istekleri (tarayıcının yaptığı akış) |
+| uçtan uca | 2 | 74 | Çalışan siteye HTTP istekleri (tarayıcının yaptığı akış) |
 
 ## Dosyalar
 
 | Dosya | Katman | Konu | ✔ | ✘ | Süre | Durum |
 |---|---|---|---|---|---|---|
-| `istatistik_test.php` | birim | İstatistik hesapları (Hafta 12) | 67 | 0 | 0.2 sn | ✅ geçti |
-| `dogrulama_test.php` | birim | Öğrenci doğrulama (Hafta 11) | 65 | 0 | 1.6 sn | ✅ geçti |
-| `ai_test.php` | birim | Yapay zekâ önerisi (Hafta 10) | 55 | 0 | 0.2 sn | ✅ geçti |
-| `api_integration_test.php` | birim | Harici API istemcisi, Cloudinary, Brevo (Hafta 9) | 43 | 0 | 2.5 sn | ✅ geçti |
-| `crud_test.php` | entegrasyon | Veritabanı CRUD, CHECK, FK, CASCADE (Hafta 4) | 10 | 0 | 0.4 sn | ✅ geçti |
-| `auth_test.php` | entegrasyon | Kayıt, giriş, kilit, roller (Hafta 5) | 12 | 0 | 0.7 sn | ✅ geçti |
-| `listing_test.php` | entegrasyon | İlan kuralları ve fotoğraf (Hafta 6) | 13 | 0 | 0.8 sn | ✅ geçti |
-| `offer_message_test.php` | entegrasyon | Mesaj, teklif, değerlendirme (Hafta 7–8) | 18 | 0 | 0.6 sn | ✅ geçti |
-| `ogrenci_test.php` | entegrasyon | Öğrenci kuralları (Hafta 4–7) | 7 | 0 | 0.4 sn | ✅ geçti |
-| `sinir_test.php` | entegrasyon | Sınır ve hata senaryoları (Hafta 13) | 75 | 0 | 0.8 sn | ✅ geçti |
-| `e2e_test.php` | uçtan uca | Kayıttan değerlendirmeye HTTP akışı (Hafta 13) | 30 | 0 | 23.0 sn | ✅ geçti |
+| `istatistik_test.php` | birim | İstatistik hesapları (Hafta 12) | 67 | 0 | 0.1 sn | ✅ geçti |
+| `dogrulama_test.php` | birim | Öğrenci doğrulama (Hafta 11) | 65 | 0 | 1.0 sn | ✅ geçti |
+| `ai_test.php` | birim | Yapay zekâ önerisi (Hafta 10) | 55 | 0 | 0.0 sn | ✅ geçti |
+| `api_integration_test.php` | birim | Harici API istemcisi, Cloudinary, Brevo (Hafta 9) | 43 | 0 | 2.1 sn | ✅ geçti |
+| `config_test.php` | birim | Ayarlar ve ortam değişkenleri (Hafta 14) | 29 | 0 | 0.0 sn | ✅ geçti |
+| `crud_test.php` | entegrasyon | Veritabanı CRUD, CHECK, FK, CASCADE (Hafta 4) | 10 | 0 | 0.2 sn | ✅ geçti |
+| `auth_test.php` | entegrasyon | Kayıt, giriş, kilit, roller (Hafta 5) | 12 | 0 | 0.4 sn | ✅ geçti |
+| `listing_test.php` | entegrasyon | İlan kuralları ve fotoğraf (Hafta 6) | 13 | 0 | 0.3 sn | ✅ geçti |
+| `offer_message_test.php` | entegrasyon | Mesaj, teklif, değerlendirme (Hafta 7–8) | 18 | 0 | 0.3 sn | ✅ geçti |
+| `ogrenci_test.php` | entegrasyon | Öğrenci kuralları (Hafta 4–7) | 7 | 0 | 0.2 sn | ✅ geçti |
+| `sinir_test.php` | entegrasyon | Sınır ve hata senaryoları (Hafta 13) | 75 | 0 | 0.3 sn | ✅ geçti |
+| `e2e_test.php` | uçtan uca | Kayıttan değerlendirmeye HTTP akışı (Hafta 13) | 30 | 0 | 0.5 sn | ✅ geçti |
+| `senaryo_test.php` | uçtan uca | Final demo senaryosu: 11 modül birlikte (Hafta 15) | 44 | 0 | 0.5 sn | ✅ geçti |
 
 ## Kural kapsam matrisi
 

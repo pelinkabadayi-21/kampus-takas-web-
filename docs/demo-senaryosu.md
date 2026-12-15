@@ -1,53 +1,85 @@
-# Demo Senaryosu – Vize (Ara Sürüm v0.8.0)
+# Demo Senaryosu – Final (v1.0.0)
 
-> Süre: yaklaşık 5 dakika · İki tarayıcı penceresi gerekir (biri normal, biri gizli pencere).
-> Adres: canlı link (`https://…onrender.com`) veya XAMPP'te `http://localhost/kampus-takas-web-/`
+> Süre: yaklaşık **8 dakika** · İki tarayıcı penceresi (biri normal, biri gizli pencere).
+> Adres: canlı link `https://kampus-takas.onrender.com` veya XAMPP'te `http://localhost/kampus-takas-web-/`
+> Vize demosu (v0.8.0) Git geçmişinde: `git show v0.8.0:docs/demo-senaryosu.md`
 
-**Hazırlık:** Canlı linki sunumdan 1–2 dakika önce aç. Ücretsiz sunucu uyku modundaysa ilk açılış yaklaşık 1 dakika sürer.
+Bu senaryonun her adımı **otomatik olarak** da denenir: `php backend/tests/senaryo_test.php` (44 kontrol). Başlıklardaki S1…S9 test çıktısındaki adımlarla aynıdır. Sunumdan önce bu test geçiyorsa demo sırasında bir adımın bozulma ihtimali çok düşüktür.
+
+## Hazırlık (sunumdan 10 dakika önce)
+- [ ] Canlı linki aç. Ücretsiz sunucu uyuyorsa ilk açılış ~1 dakika sürer. Alt bilgide **v1.0.0** yazdığını gör.
+- [ ] Canlı sitede de senaryoyu dene: `php backend/tests/senaryo_test.php https://kampus-takas.onrender.com` → `44/44` (canlıda doğrulama kodu e-postaya gider, test yönetici onayına geçer).
+- [ ] Yedek: XAMPP'te Apache + MySQL açık, `php backend/database/migrate.php --fresh --seed` yapılmış. Canlı site açılmazsa buradan devam.
+- [ ] Normal pencere: **Deniz** ile giriş. Gizli pencere: boş (kayıt orada yapılacak).
+- [ ] İlan Ver formunda kullanılacak fotoğraf masaüstünde hazır.
+- [ ] Ekran yakınlaştırma %125; bildirimler kapalı.
 
 | Hesap | E-posta | Parola |
 |---|---|---|
-| Öğrenci (örnek veri) | `deniz.soylu1@ogrenci.example.com` | `Test1234!` |
+| Öğrenci (doğrulanmış) | `deniz.soylu1@ogrenci.example.com` | `Test1234!` |
+| Öğrenci (doğrulanmamış) | `mert.soylu3@ogrenci.example.com` | `Test1234!` |
 | Yönetici | `yonetici@ogrenci.example.com` | `Yonetici1234!` |
 
 ---
 
-## 1. Tanıtım (30 sn)
-"Kampüs Takas, öğrencilerin ders kitabı ve eşyalarını satabildiği, takas edebildiği ya da bağışlayabildiği bir platform. Backend PHP ve MySQL ile katmanlı mimaride, frontend ise HTML/CSS/JavaScript ile yazıldı."
+## S1. Tanıtım ve sistem durumu (40 sn)
+"Kampüs Takas, öğrencilerin ders kitabı ve eşyalarını satabildiği, takas edebildiği ya da bağışlayabildiği bir platform. Backend PHP ve MySQL ile katmanlı mimaride, arayüz kütüphanesiz HTML/CSS/JavaScript."
+- Ana sayfa → **Sistem Durumu**: API çalışıyor, veritabanı bağlı, harici servisler, **Sürüm v1.0.0**.
+- **Sistem hakkında →** sayfasında 11 modül tablosunu kısaca göster: "Şimdi bu modüllerin hepsini tek bir akışta göstereceğim."
 
-- Ana sayfada **"API çalışıyor"** ve **"Veritabanı bağlı"** yazılarını göster: kullanıcı arayüzü, API ve veritabanı birbirine bağlı.
+## S2. Katalog ve arama (40 sn) — Hafta 4, 6
+- **İlanlar** → kategori *Ders Kitabı*, tür **Satılık**, sıralama **En ucuz** → bir ilana tıkla.
+- Detayda kategori, durum, 📍 buluşma noktası, satıcının ⭐ puanı.
 
-## 2. Katalog ve arama (45 sn) — Hafta 4 + 6
-- **İlanlar** sayfasında bir kategori seç (ör. *Elektronik*), türü **Satılık** yap, sıralamayı **En ucuz** seç.
-- Bir ilana tıkla. Detay sayfasında kategori, durum, 📍 buluşma noktası ve satıcının ⭐ puanı görünüyor.
+## S3. Kayıt, güvenlik ve öğrenci doğrulama (1 dk 15 sn) — Hafta 5, 11
+- **Gizli pencere** → *Kayıt Ol*: önce zayıf parola → kurallar kırmızı. Sonra güçlü parolayla kayıt ol.
+- **＋ İlan Ver** → form yerine doğrulama gerekli kutusu çıkar (V6; sunucu da 403 döndürür).
+- **Hesabım → 🎓 Öğrenci doğrulaması** → `…@bingol.edu.tr` → kod gelir → önce yanlış kod (kalan hak azalır), sonra doğru kod → **Doğrulanmış**.
+  - Canlıda e-posta servisi kapalıysa: yönetici penceresinden **Yönetim → Doğrulanmış** kutusunu işaretle ("kod e-postaya gidiyor, demo için yönetici onayı").
+- Adres çubuğuna `pages/yonetim.html` → **erişim yetkiniz yok** (sunucu 403).
 
-## 3. Kayıt ve güvenlik (45 sn) — Hafta 5
-- **Gizli pencerede** *Kayıt Ol* sayfasını aç. Önce zayıf bir parola dene: kurallar kırmızı kalır.
-- `@bingol.edu.tr` uzantılı bir e-postayla kayıt ol ve giriş yap. Hafta 11: hesap **doğrulanmamış** başlar; Hesabım → **Öğrenci doğrulaması** ile okul e-postasına gelen kodu gir.
-- Adres çubuğuna `pages/yonetim.html` yaz → **"erişim yetkiniz yok"** mesajı çıkar (sunucu 403 döndürüyor).
+## S4. Yapay zekâ önerisi, ilan ve fotoğraf (1 dk 15 sn) — Hafta 6, 9, 10
+- **＋ İlan Ver** → başlık: *Calculus 1 ders kitabı, az kullanılmış* → **✨ Öneri al**.
+- Öneri kutusu: kategori, fiyat ve **makul aralık**, kaynak (yapay zekâ / kural tabanlı), gerekçe, güven. "Önerinin fiyatını sunucu doğruluyor; kategori medyanının ¼'ü ile 4 katı dışındaysa düzeltiliyor (D5)."
+- Önerileri uygula → fotoğraf ekle → yayınla. Başlığı TAMAMEN BÜYÜK yazmayı dene → K8 hatası.
 
-## 4. İlan verme (45 sn) — Hafta 6
-- **＋ İlan Ver** → türü **Takas** seç, başlık yaz, bir fotoğraf ekle ve yayınla.
-- Başlığı tamamen BÜYÜK HARFLE yazmayı dene → *"Başlık tamamen büyük harfle yazılamaz"* hatası çıkar (K8, öğrenci kuralı).
+## S5. Mesaj ve takas teklifi (1 dk) — Hafta 7
+- **Normal pencere (Deniz)** → yeni ilan → **Mesaj gönder** → **💰 Fiyat teklif et** (100 ₺).
+- **Gizli pencere** → menüde 💬 ve 🔄 sayaçları arttı → mesaja cevap → ilan sayfası **Gelen teklifler → Kabul et** → ilan **Rezerve**.
 
-## 5. Mesaj ve takas teklifi (1 dk) — Hafta 7
-- **Normal pencerede** öğrenci hesabıyla gir. Gizli penceredeki yeni ilana git → **Mesaj gönder** → bir mesaj yaz.
-- **Takas teklif et** → kendi ilanlarından birini seç ve gönder.
-- **Gizli pencerede** menüdeki 💬 ve 🔄 sayaçlarının arttığını göster. Mesaja cevap ver, ilan sayfasındaki **Gelen teklifler** bölümünden **Kabul et**'e bas → iki ilan da **Rezerve** olur.
+## S6. Bildirim, tamamlama ve değerlendirme (45 sn) — Hafta 7, 8
+- **Deniz** → 🔔 *"teklifiniz kabul edildi"*.
+- Satıcı **Teklifler → ✅ Takas tamamlandı**; Deniz **⭐ Değerlendir** → 5 yıldız + yorum.
+- Satıcının **Hesabım** sayfasında değerlendirme görünür.
 
-## 6. Tamamlama ve değerlendirme (45 sn) — Hafta 8
-- **Normal pencerede** 🔔 Bildirimler'de *"teklifiniz kabul edildi"* yazısını göster.
-- **Teklifler → Gönderdiğim** → **✅ Takas tamamlandı** → **⭐ Değerlendir** → 5 yıldız + yorum gönder.
-- **Gizli pencerede** *Hesabım* sayfasında yeni değerlendirmeyi göster.
+## S7. İstatistikler (40 sn) — Hafta 12
+- **📊** → son 7 gün: KPI kutuları, çizgi/çubuk/huni grafikleri (kendi yazdığımız SVG), **en çok takas edilen kategori** (I8) → **CSV indir**.
 
-## 7. Kapanış (15 sn)
-"Kullanıcı, veritabanı ve çekirdek modüller (ilan, mesaj, takas, değerlendirme, bildirim) uçtan uca çalışıyor. Bu sürüm GitHub'da **v0.8.0** etiketiyle işaretlendi. Bir sonraki adım harici API entegrasyonu: görsel depolama ve bildirim servisi."
+## S8. Yönetim paneli (45 sn) — Hafta 5, 9, 10, 11, 12
+- **Yönetici** ile giriş → **🛡️ Yönetim**: kullanıcılar ve doğrulama durumu, **harici servisler** kartı (anahtar değeri gösterilmez), **yapay zekâ günlüğü** (az önceki Calculus önerisi orada).
+
+## S9. Güvenlik sınırları ve kapanış (40 sn) — Hafta 5, 13, 14, 15
+- Çıkış yap → adres çubuğuna `pages/hesabim.html` → giriş sayfasına yönlendirir (oturum sunucuda silindi).
+- Terminal (yedek ekran görüntüsü): `php backend/tests/calistir.php` → **468 kontrol geçti, 0 kırık**.
+- GitHub → **Tags / Releases → v1.0.0** ve **CHANGELOG.md**.
+
+**Kapanış:** "On bir modül tek sistemde, uçtan uca çalışıyor. Bu demonun her adımı otomatik testle de doğrulanıyor. Final sürüm GitHub'da **v1.0.0** etiketiyle işaretli; canlı site de bu sürümü çalıştırıyor."
 
 ---
 
 ### Sorun çıkarsa
 | Sorun | Çözüm |
 |---|---|
-| Canlı link açılmıyor / yavaş | Ücretsiz planda uyku modu var; 1 dakika bekleyip yenile |
-| "Veritabanına bağlanılamadı" | Render → Logs'ta "MariaDB hazır" yazısını bekle. XAMPP'te MySQL'in açık olduğunu kontrol et |
-| Eklediğim ilan kayboldu | Ücretsiz planda veritabanı her yeniden başlatmada örnek veriyle sıfırlanır (bilinen sınır) |
+| Canlı link açılmıyor / yavaş | Uyku modu: 1 dk bekle. Açılmazsa XAMPP yedeğine geç (aynı senaryo) |
+| "Veritabanına bağlanılamadı" | Render → Logs'ta "MariaDB hazır" yazısını bekle. XAMPP'te MySQL açık mı? |
+| Doğrulama kodu gelmiyor | Canlıda e-posta kapalı olabilir → yönetici panelinden doğrula (S3 notu) |
+| Öneri "kural tabanlı" çıktı | Normal: Gemini anahtarı yok veya kota doldu; sistem yedek yoldan çalışıyor (A7). Bunu anlatmak artı puan |
+| Eklediğim ilan kayboldu | Ücretsiz planda veritabanı her yeniden başlatmada sıfırlanır (bilinen sınır) |
+| Bir adım hiç çalışmıyor | Atla, sonraki adıma geç; sözlüde "testte nasıl doğrulandığını" göster (`senaryo_test` çıktısı) |
+
+### Prova kaydı
+| Tarih | Ortam | Süre | `senaryo_test` | Not |
+|---|---|---|---|---|
+| 16.12.2026 | Bulut (Apache + MariaDB 10.11, PHP 8.3) | – | ✔ 44/44 | Arayüz akışı tarayıcıda otomatik denendi; JS hatası yok |
+| | XAMPP (kendi bilgisayarım) | | | Prova 1 – sesli, süre tutarak |
+| | Canlı (Render) | | | Prova 2 – sunum günü sabahı |

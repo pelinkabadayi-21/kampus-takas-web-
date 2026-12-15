@@ -67,3 +67,6 @@ Durum: ✅ düzeltildi ve testi var · 🟡 düzeltildi, otomatik testi yok (ell
 | A5 | Fiyatta virgül | Fiyat alanına klavyeyle "12,5" yazılırsa sunucu reddeder (sayı kutusu tarayıcıda zaten noktaya çevirir) | Formdaki sayı kutusu bunu engellediği için kullanıcıya yansımıyor |
 | A6 | Satır kapsamı | XAMPP'te Xdebug/PCOV yok; kapsam iş kuralı üzerinden ölçülüyor | Kurulum ders kapsamı dışında |
 | A7 | SQLite düzeneği | CHECK kısıtı testi (`chk_listing_title_len`) sadece MySQL'de çalışır | MySQL'de geçiyor; geliştirme ortamındaki sınırlama |
+| A8 | Eşzamanlı kabul (Hafta 15 final kontrolü) | Teklif kabulünde "ilan hâlâ aktif mi" kontrolü transaction'dan önce yapılıyor. Aynı ilana gelen iki teklif **aynı anda** kabul edilirse ikisi de geçebilir | Tek ilan sahibinin iki butona aynı milisaniyede basması gerekir; düzeltme (`SELECT … FOR UPDATE` ile kontrolü transaction içine almak) final sürümünden sonra yapılacak: son gün büyük değişiklik yapılmadı |
+| A9 | Anonim sayfalarda konsol mesajı (Hafta 15) | Giriş yapmadan açılan her sayfada `/auth/me` 401 döner ve tarayıcı konsolunda "Failed to load resource" yazar | Beklenen davranış (giriş yok); kullanıcıya görünmez, işlevi etkilemez |
+| A10 | XAMPP'te 404 sayfası | `404.html` stil dosyasını kök adresten (`/frontend/…`) yükler; XAMPP alt klasöründe stilsiz görünür | Canlı sunucuda (kök adres) doğru çalışıyor |
